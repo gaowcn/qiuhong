@@ -1,0 +1,5 @@
+# 忽略根目录下 node_modules 文件夹
+/node_modules/
+# 忽略所有位置的 dist 文件夹
+/release/
+.npmrc

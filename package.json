@@ -1,0 +1,32 @@
+{
+  "name": "qiuhong",
+  "productName": "秋鸿",
+  "version": "1.2.0",
+  "description": "秋鸿 - 兼容 IPMsg / 飞鸽 / 飞秋 的跨平台局域网即时通讯工具",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "start:dev": "electron . --dev",
+    "shot": "electron . --screenshot",
+    "pack": "bash scripts/build-app.sh",
+    "pack:arm64": "bash scripts/build-app.sh arm64",
+    "pack:x64": "bash scripts/build-app.sh x64",
+    "pack:all": "bash scripts/build-app.sh all",
+    "pack:win": "bash scripts/build-win.sh all",
+    "pack:win:x64": "bash scripts/build-win.sh x64",
+    "pack:win:ia32": "bash scripts/build-win.sh ia32",
+    "pack:win:arm64": "bash scripts/build-win.sh arm64"
+  },
+  "author": "gaow_tools@163.com",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "dependencies": {
+    "iconv-lite": "^0.6.3",
+    "libsodium-sumo": "0.7.10",
+    "libsodium-wrappers-sumo": "0.7.10"
+  },
+  "devDependencies": {
+    "@electron/asar": "^3.4.1",
+    "electron": "^22.3.27",
+    "resedit": "^1.7.0"
+  }
+}

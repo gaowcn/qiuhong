@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+  <title>秋鸿</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.5V10h-5.4"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.5 10a5.5 5.5 0 0 1 11 0c0 4 1.4 5.5 2.2 6.3H4.3c.8-.8 2.2-2.3 2.2-6.3z"/><path d="M9.8 19.2a2.3 2.3 0 0 0 4.4 0"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.6a7.6 7.6 0 0 1 0 10.8"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.4c0-1 .8-1.9 1.9-1.9h4l2 2.2h7.2c1 0 1.9.8 1.9 1.9v7.1c0 1-.8 1.9-1.9 1.9H5.4c-1 0-1.9-.8-1.9-1.9z"/></symbol>
+    <symbol id="i-folder-up" viewBox="0 0 24 24"><path d="M3.5 7.4c0-1 .8-1.9 1.9-1.9h4l2 2.2h7.2c1 0 1.9.8 1.9 1.9v7.1c0 1-.8 1.9-1.9 1.9H5.4c-1 0-1.9-.8-1.9-1.9z"/><path d="M12 16.3v-4.6M9.8 13.8L12 11.6l2.2 2.2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.5V12l3.2 1.9"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 6.8h15M9 4.5h6M7 6.8l.8 12.1c0 .9.8 1.6 1.7 1.6h5c.9 0 1.7-.7 1.7-1.6l.8-12.1"/><path d="M10 10.5v6M14 10.5v6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 10.8v5.4M12 7.7v.1"/></symbol>
+    <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.6 14.2a4.2 4.2 0 0 0 6.8 0M9.2 9.8v.1M14.8 9.8v.1"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.8" width="17" height="14.4" rx="2"/><circle cx="8.4" cy="9.4" r="1.4"/><path d="M4.4 16.6l4.7-4.3 3.5 3.1 2.6-2.3 4.5 4"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><path d="M8.2 12.8l5.7-5.7a3.1 3.1 0 0 1 4.4 4.4l-7.2 7.2a4.5 4.5 0 0 1-6.4-6.4l7-7a2.8 2.8 0 0 1 4 4l-6.8 6.8a1.4 1.4 0 0 1-2-2l6.1-6.1"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M20.2 4.1L3.9 10.7l6.4 2.4 2.4 6.4z"/><path d="M10.3 13.1l4.5-4.5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.6" y="8.6" width="11" height="11" rx="2"/><path d="M15.6 5.4H6.9c-1.1 0-2 .9-2 2v8.7"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4.5v10M8 11l4 4 4-4M5 19.5h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.8l4.2 4.2L19 6.8"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M8.1 12.4l2.7 2.7 5.2-5.7"/></symbol>
+    <symbol id="i-check-double" viewBox="0 0 24 24"><path d="M2.5 12.8l3.8 3.8L13 9.3"/><path d="M9 12.8l2.8 2.8L21 6.2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.6V12l3.1 1.9"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.8v5M12 16.3v.1"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.6"/><path d="M5 19.4c.6-3.3 3.4-5.3 7-5.3s6.4 2 7 5.3"/></symbol>
+    <symbol id="i-group" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.1"/><path d="M3.5 18.6c.5-2.7 2.8-4.4 5.5-4.4s5 1.7 5.5 4.4"/><path d="M15.2 6.4a3 3 0 0 1 0 5.4M16.6 14.4c2.1.3 3.6 1.8 4 4.2"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3.8h7.4L18.6 9v11.2H6z"/><path d="M13.2 3.8V9h5.4"/></symbol>
+    <symbol id="i-file-doc" viewBox="0 0 24 24"><path d="M5.5 3.5h8L18.7 8.8v11.7H5.5z"/><path d="M13.5 3.5v5.3h5.2M8.5 12h6M8.5 15h6M8.5 18h3.6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.2 3.8h3l1.5 4-2 1.5a12 12 0 0 0 6 6l1.5-2 4 1.5v3c0 1-.8 1.9-1.9 1.9A16.6 16.6 0 0 1 4.3 5.7c0-1 .8-1.9 1.9-1.9z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4.3 6.8L12 12.6l7.7-5.8"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 9.2a14 14 0 0 1 18 0M6 12.8a9.5 9.5 0 0 1 12 0M9 16.3a5 5 0 0 1 6 0M12 20v.2"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4.5v15M6.5 14l5.5 5.5L17.5 14"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.6-1.9M12 14v2"/></symbol>
+  </svg>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="profile">
+        <div class="profile-bg"></div>
+        <div class="profile-row">
+          <div class="avatar avatar-self" id="selfAvatar">高</div>
+          <div class="profile-info">
+            <div class="profile-name-row">
+              <span class="profile-name" id="selfName">未设置昵称</span>
+              <span class="status-dot"></span>
+            </div>
+            <button class="profile-status" id="selfStatus" type="button" title="点击切换状态">在线</button>
+          </div>
+          <button class="icon-btn profile-btn" id="profileMoreBtn" title="个人设置">
+            <svg><use href="#i-settings"></use></svg>
+          </button>
+        </div>
+        <div class="profile-sub">
+          <span class="mini ip-icon" aria-hidden="true"></span>
+          <span id="selfIp">正在获取局域网地址…</span>
+          <span class="profile-version" id="profileVersion"></span>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <svg class="search-icon"><use href="#i-search"></use></svg>
+        <input id="searchInput" type="text" placeholder="搜索：联系人、部门" />
+        <button class="search-clear hidden" id="searchClear" title="清空">
+          <svg><use href="#i-close"></use></svg>
+        </button>
+      </div>
+
+      <div class="sidebar-tabs">
+        <button class="tab active" data-tab="contacts">联系人</button>
+        <button class="tab" data-tab="groups">群</button>
+        <span class="tab-spacer"></span>
+        <button class="icon-btn small" id="newGroupBtn" title="新建群聊">
+          <svg><use href="#i-plus"></use></svg>
+        </button>
+        <button class="icon-btn small" id="refreshBtn" title="刷新在线联系人">
+          <svg><use href="#i-refresh"></use></svg>
+        </button>
+      </div>
+
+      <div class="contact-list" id="contactList"></div>
+
+      <div class="sidebar-footer">
+        <button class="tool-btn" id="settingsBtn" title="设置">
+          <svg><use href="#i-settings"></use></svg>
+        </button>
+        <button class="tool-btn" id="soundBtn" title="消息提示音">
+          <svg><use href="#i-volume"></use></svg>
+        </button>
+        <button class="tool-btn" id="filesBtn" title="打开下载目录">
+          <svg><use href="#i-folder"></use></svg>
+        </button>
+        <span class="tab-spacer"></span>
+        <button class="tool-btn" id="aboutBtn" title="关于秋鸿">
+          <svg><use href="#i-info"></use></svg>
+        </button>
+      </div>
+    </aside>
+
+    <main class="chat-pane is-empty">
+      <header class="chat-header">
+        <div class="chat-title-wrap">
+          <div class="chat-peer-avatar avatar tiny hidden" id="chatPeerAvatar"></div>
+          <div class="chat-title-text">
+            <div class="chat-title" id="chatTitle">秋鸿</div>
+            <div class="chat-subtitle" id="chatSubtitle">局域网即时通讯 · 兼容内网通 / 飞鸽 / 飞秋</div>
+          </div>
+        </div>
+        <div class="chat-actions">
+          <button class="security-status plain" id="securityBtn" title="查看通信安全与私密配对">
+            <svg><use href="#i-unlock"></use></svg>
+            <span>明文兼容</span>
+          </button>
+          <button class="icon-btn" id="historyBtn" title="聊天记录" aria-label="聊天记录">
+            <svg><use href="#i-history"></use></svg>
+          </button>
+          <button class="icon-btn" id="clearBtn" title="清空聊天记录" aria-label="清空聊天记录">
+            <svg><use href="#i-trash"></use></svg>
+          </button>
+          <button class="icon-btn" id="infoBtn" title="联系人信息" aria-label="联系人信息">
+            <svg><use href="#i-info"></use></svg>
+          </button>
+        </div>
+        <div class="window-controls" id="windowControls">
+          <button class="win-btn" id="winMinimize" type="button" title="最小化" aria-label="最小化">
+            <svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg>
+          </button>
+          <button class="win-btn" id="winMaximize" type="button" title="最大化" aria-label="最大化">
+            <svg class="ico-max" viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7"/></svg>
+            <svg class="ico-restore" viewBox="0 0 12 12"><rect x="2" y="4" width="6" height="6"/><path d="M4 4V2h6v6H8"/></svg>
+          </button>
+          <button class="win-btn win-close" id="winClose" type="button" title="关闭" aria-label="关闭">
+            <svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="chat-body" id="chatBody">
+        <div class="bg-texture"></div>
+
+        <div class="empty-state" id="emptyState">
+          <div class="empty-logo">
+            <svg viewBox="0 0 96 96">
+              <defs>
+                <linearGradient id="qhMark" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#14524c"/>
+                  <stop offset="1" stop-color="#d08a3e"/>
+                </linearGradient>
+              </defs>
+              <rect x="6" y="6" width="84" height="84" rx="22" fill="url(#qhMark)"/>
+              <path d="M21 50c7-2 12-7 15-14 3 8 8 13 15 15 7-2 12-7 15-15 3 7 8 12 15 14"
+                    fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M44 64c5 3 11 3 16 0" fill="none" stroke="rgba(255,255,255,0.75)"
+                    stroke-width="3.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="empty-title">秋鸿</div>
+          <div class="empty-desc">免服务器自动发现同事，支持私聊、群聊、文件与文件夹传输，并与内网通 / 飞鸽 / 飞秋互通</div>
+          <div class="empty-tags">
+            <span>免服务器</span><span>秋鸿间加密</span><span>群聊</span><span>文件 / 文件夹</span><span>内网通 / 飞鸽 / 飞秋</span>
+          </div>
+
+          <div class="empty-guide">
+            <div class="empty-guide-title">核心功能</div>
+            <div class="empty-guide-grid">
+              <div class="guide-item">
+                <svg class="guide-icon"><use href="#i-wifi"></use></svg>
+                <div>
+                  <div class="guide-title">免服务器发现</div>
+                  <p>同一网段自动发现同事；跨 VLAN 可在「设置 → 网络」填写扫描网段后刷新列表。首次启动请允许访问「本地网络」。</p>
+                </div>
+              </div>
+              <div class="guide-item">
+                <svg class="guide-icon"><use href="#i-group"></use></svg>
+                <div>
+                  <div class="guide-title">私聊与群聊</div>
+                  <p>点击联系人或群聊即可沟通，支持新建群、群文件与群历史；<kbd>Enter</kbd> 发送，<kbd>Shift</kbd> + <kbd>Enter</kbd> 换行。</p>
+                </div>
+              </div>
+              <div class="guide-item">
+                <svg class="guide-icon"><use href="#i-folder-up"></use></svg>
+                <div>
+                  <div class="guide-title">文件与文件夹</div>
+                  <p>可拖拽或通过附件按钮发送文件、图片和文件夹，保留原有目录结构，并支持接收、拒绝、自动接收与重新发送。</p>
+                </div>
+              </div>
+              <div class="guide-item">
+                <svg class="guide-icon"><use href="#i-lock"></use></svg>
+                <div>
+                  <div class="guide-title">秋鸿间加密</div>
+                  <p>秋鸿之间默认加密文字、文件名与文件内容；可在联系人详情中核对 6 位确认码，完成手动配对。</p>
+                </div>
+              </div>
+              <div class="guide-item">
+                <svg class="guide-icon"><use href="#i-smile"></use></svg>
+                <div>
+                  <div class="guide-title">跨客户端互通</div>
+                  <p>与内网通、飞鸽 / IPMsg、飞秋互聊和互传文件；对方客户端较旧时可开启表情兼容模式，避免 emoji 乱码。</p>
+                </div>
+              </div>
+              <div class="guide-item">
+                <svg class="guide-icon"><use href="#i-history"></use></svg>
+                <div>
+                  <div class="guide-title">记录与状态</div>
+                  <p>本地保存单聊和群聊记录并支持分页；支持送达回执，秋鸿间还会显示已读，并可同步在线 / 忙碌 / 离开状态。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="empty-version" id="emptyVersion"></div>
+        </div>
+
+        <div class="message-pager-host hidden" id="messagePager"></div>
+        <div class="messages" id="messages"></div>
+      </section>
+
+      <footer class="composer" id="composer">
+        <div class="composer-tools">
+          <button class="tool-btn" data-tool="emoji" title="表情">
+            <svg><use href="#i-smile"></use></svg>
+          </button>
+          <button class="tool-btn" data-tool="image" title="发送图片">
+            <svg><use href="#i-image"></use></svg>
+          </button>
+          <button class="tool-btn" data-tool="file" title="发送文件">
+            <svg><use href="#i-clip"></use></svg>
+          </button>
+          <button class="tool-btn" data-tool="folder" title="发送文件夹">
+            <svg><use href="#i-folder-up"></use></svg>
+          </button>
+          <span class="tab-spacer"></span>
+          <span class="composer-hint" id="composerHint">Enter 发送 · Shift+Enter 换行</span>
+        </div>
+        <div class="staged-files hidden" id="stagedFiles"></div>
+        <textarea id="msgInput" placeholder="选择左侧联系人开始聊天" disabled></textarea>
+        <div class="composer-footer">
+          <label class="checkbox">
+            <input type="checkbox" id="readReceipt" checked />
+            <span>消息需回执</span>
+          </label>
+          <div class="send-actions">
+            <button class="btn btn-ghost" id="closeChatBtn" disabled>关闭(C)</button>
+            <button class="btn btn-primary" id="sendBtn" disabled>
+              <span>发送(S)</span>
+              <svg class="btn-icon"><use href="#i-send"></use></svg>
+            </button>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <div class="modal-mask hidden" id="settingsMask">
+    <div class="modal modal-settings">
+      <div class="modal-header">
+        <h2>设置</h2>
+        <button class="icon-btn" id="settingsClose" title="关闭">
+          <svg><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="modal-body settings-body">
+        <div class="settings-layout">
+          <nav class="settings-nav" id="settingsNav">
+            <button class="settings-nav-item active" data-section="profile" type="button">个人资料</button>
+            <button class="settings-nav-item" data-section="appearance" type="button">外观</button>
+            <button class="settings-nav-item" data-section="network" type="button">网络</button>
+            <button class="settings-nav-item" data-section="notify" type="button">接收与通知</button>
+            <button class="settings-nav-item" data-section="security" type="button">安全</button>
+          </nav>
+          <div class="settings-content" id="settingsContent">
+        <section class="settings-section active" data-section="profile">
+          <div class="settings-head">
+            <h3>个人资料</h3>
+            <p>同事在联系人列表里看到的信息</p>
+          </div>
+          <div class="form-row">
+            <label for="cfgName">昵称</label>
+            <input type="text" id="cfgName" maxlength="24" placeholder="显示给同事的名字" />
+          </div>
+          <div class="form-row">
+            <label for="cfgDevice">设备名称</label>
+            <input type="text" id="cfgDevice" maxlength="32" placeholder="例如：gaowei-macbook" />
+            <p class="hint">显示在本机左下角；IPMsg 协议中对方看到的是昵称。</p>
+          </div>
+          <div class="form-row">
+            <label for="cfgGroup">部门 / 分组</label>
+            <input type="text" id="cfgGroup" maxlength="24" placeholder="例如：技术部" />
+            <p class="hint">对方客户端会按该分组展示你，留空则归入未分组。</p>
+          </div>
+          <div class="form-row">
+            <label for="cfgStatus">当前状态</label>
+            <select id="cfgStatus">
+              <option value="在线">在线</option>
+              <option value="忙碌">忙碌</option>
+              <option value="离开">离开</option>
+            </select>
+          </div>
+          <p class="hint">状态会同步给使用秋鸿的同事；对内网通 / 飞鸽 / 飞秋，「在线」显示在线，其他状态显示为离开。</p>
+        </section>
+
+        <section class="settings-section" data-section="appearance">
+          <div class="settings-head">
+            <h3>外观</h3>
+            <p>选择界面配色，可跟随系统切换</p>
+          </div>
+          <div class="form-row">
+            <label for="cfgTheme">主题</label>
+            <select id="cfgTheme">
+              <option value="system">跟随系统</option>
+              <option value="light">浅色</option>
+              <option value="dark">深色</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="settings-section" data-section="network">
+          <div class="settings-head">
+            <h3>网络</h3>
+            <p>通讯端口、在线状态广播与局域网发现</p>
+          </div>
+          <div class="form-row">
+            <label for="cfgPort">通讯端口</label>
+            <div class="dir-row">
+              <input type="number" id="cfgPort" min="1" max="65535" />
+              <button class="btn btn-ghost small" id="cfgPortDefault" type="button">默认</button>
+            </div>
+          </div>
+          <p class="hint warn hidden" id="portWarn">当前不是默认端口 2425。局域网发现靠固定端口广播，只有使用同一端口的客户端才能互相看到；内网通、飞秋默认 2425，改端口后彼此都发现不了对方。如果不使用默认的 2425 端口，需要团队成员都改为相同的端口，彼此之间才能正常通信。</p>
+          <div class="form-row">
+            <label for="cfgRefresh">自动刷新（分钟）</label>
+            <input type="number" id="cfgRefresh" min="1" max="60" step="1" />
+            <p class="hint">每隔设定时间自动刷新一次好友列表：向局域网广播自己的在线状态，同事收到后会回应，从而更新彼此的联系人。范围 1–60 分钟，默认 5 分钟；间隔越短越及时，广播流量会略增。</p>
+          </div>
+          <div class="form-row">
+            <label for="cfgScan">扫描网段</label>
+            <textarea id="cfgScan" rows="2" placeholder="例如：192.168.2.0/24、10.0.5.*，多个用逗号或换行分隔"></textarea>
+            <p class="hint">留空只扫描本机所在网段。跨网段发现需要网络设备允许定向广播；保存后点刷新按钮可立即扫描一次。</p>
+          </div>
+          <p class="hint warn">修改昵称、分组、状态、端口或扫描网段后，需要点击「保存并重启网络」才能让局域网内其他客户端看到更新。</p>
+        </section>
+
+        <section class="settings-section" data-section="notify">
+          <div class="settings-head">
+            <h3>接收与通知</h3>
+            <p>文件保存位置、接收方式与提醒</p>
+          </div>
+          <div class="form-row">
+            <label for="cfgDir">下载目录</label>
+            <div class="dir-row">
+              <input type="text" id="cfgDir" readonly />
+              <button class="btn btn-ghost small" id="chooseDirBtn">选择</button>
+            </div>
+            <p class="hint">接收到的文件保存在这里；发送文件夹时会保留原有目录结构。</p>
+          </div>
+          <div class="switch-list spaced">
+            <label class="switch-row">
+              <span class="switch-text">
+                <span class="switch-title">自动接收文件</span>
+                <span class="switch-desc">直接保存到下载目录，不再逐个确认</span>
+              </span>
+              <span class="switch">
+                <input type="checkbox" id="cfgAutoAccept" />
+                <i></i>
+              </span>
+            </label>
+            <label class="switch-row">
+              <span class="switch-text">
+                <span class="switch-title" id="cfgCloseToTrayLabel">关闭窗口时最小化到菜单栏</span>
+                <span class="switch-desc">保留在后台继续在线，随时可以重新打开</span>
+              </span>
+              <span class="switch">
+                <input type="checkbox" id="cfgCloseToTray" />
+                <i></i>
+              </span>
+            </label>
+            <label class="switch-row">
+              <span class="switch-text">
+                <span class="switch-title">新消息提示音</span>
+                <span class="switch-desc">收到新消息时播放提示音</span>
+              </span>
+              <span class="switch">
+                <input type="checkbox" id="cfgSound" />
+                <i></i>
+              </span>
+            </label>
+            <label class="switch-row">
+              <span class="switch-text">
+                <span class="switch-title">安全模式</span>
+                <span class="switch-desc">仅接收我主动联系过的人发来的文件</span>
+              </span>
+              <span class="switch">
+                <input type="checkbox" id="cfgOnlyTrusted" />
+                <i></i>
+              </span>
+            </label>
+            <label class="switch-row">
+              <span class="switch-text">
+                <span class="switch-title">表情兼容模式</span>
+                <span class="switch-desc">把 emoji 转成文字符号，避免对方显示乱码</span>
+              </span>
+              <span class="switch">
+                <input type="checkbox" id="cfgEmojiCompat" />
+                <i></i>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-section" data-section="security">
+          <div class="settings-head">
+            <h3>安全</h3>
+            <p>与秋鸿同事之间的加密通信</p>
+          </div>
+          <div class="form-row hidden" id="keyProtectRow">
+            <label>私钥保护</label>
+            <p class="hint" id="keyProtectDesc">本机私钥只保存在秋鸿的数据文件里，只有这台电脑的登录账户能读取。</p>
+            <button class="btn btn-primary small" id="protectKeyBtn" type="button">存入系统钥匙串（更安全）</button>
+            <button class="btn btn-ghost small hidden" id="unprotectKeyBtn" type="button">移除钥匙串保护</button>
+          </div>
+          <p class="hint">与秋鸿同事默认自动加密，但首次通信会直接信任对方设备指纹。经常收发文件或涉及敏感内容时，建议在联系人详情里手动配对：双方核对 6 位确认码后，对方重装、换电脑或被冒充都会立即阻止通信。</p>
+        </section>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="settings-footer-left">
+          <span id="settingsVersion">秋鸿</span>
+          <button class="btn btn-ghost small" id="openLogsBtn">打开日志</button>
+        </div>
+        <button class="btn btn-ghost" id="settingsCancel">取消</button>
+        <button class="btn btn-primary" id="settingsSave">保存并重启网络</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask hidden" id="groupMask">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>新建群聊</h2>
+        <button class="icon-btn" id="groupClose" title="关闭">
+          <svg><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label>群名称</label>
+          <input type="text" id="groupName" maxlength="24" placeholder="例如：产品设计群" />
+        </div>
+        <div class="form-row">
+          <label>选择成员</label>
+          <div class="member-list" id="memberList"></div>
+          <p class="hint">群消息和文件会按 IPMsg 协议逐个送达成员，对方无需已在同一群内。群成员上限 200 人（含自己）：人越多，加密发送与已读回执的开销越大。</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="groupCancel">取消</button>
+        <button class="btn btn-primary" id="groupCreate">创建群聊</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask hidden" id="securityMask">
+    <div class="modal modal-security">
+      <div class="modal-header">
+        <h2>通信安全</h2>
+        <button class="icon-btn" id="securityClose" title="关闭">
+          <svg><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="security-state-line" id="securityStateLine">正在读取安全状态…</div>
+        <div class="pair-benefit hidden" id="pairBenefit">
+          <div class="pair-benefit-title">为什么要手动配对？</div>
+          <ul>
+            <li>默认加密能防止同局域网偷看，但首次通信会直接信任对方指纹，无法确认是不是本人。</li>
+            <li>手动配对需双方核对 6 位确认码，并把对方指纹固定在本机；对方重装、换设备或被冒充会立即阻止通信。</li>
+            <li>经常收发文件或涉及合同、源码、财务等敏感内容时建议配对，配一次长期有效。</li>
+          </ul>
+        </div>
+        <div class="pair-block hidden" id="pairBlock">
+          <div class="pair-label">请与对方核对以下确认码</div>
+          <div class="pair-code" id="pairCode">000 000</div>
+          <div class="pair-tip" id="pairTip"></div>
+        </div>
+        <p class="hint" id="securityDescription"></p>
+        <p class="hint" id="privateKeyProtection"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost hidden" id="securityPairAbort">取消配对</button>
+        <button class="btn btn-ghost hidden" id="securityIgnoreChange">忽略变更（有风险）</button>
+        <button class="btn btn-ghost" id="securityCancel">关闭</button>
+        <button class="btn btn-primary hidden" id="securityPairStart">手动配对（更安全）</button>
+        <button class="btn btn-primary hidden" id="securityPairConfirm">我已核对，确认配对</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask hidden" id="bigFileMask">
+    <div class="modal modal-plainfile">
+      <div class="modal-header">
+        <h2>大文件发送方式</h2>
+        <button class="icon-btn" id="bigFileClose" title="关闭">
+          <svg><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="plainfile-size" id="bigFileSize">本次文件超过 10 GB</div>
+        <p class="hint plainfile-intro">
+          文件较大时，可以只为这一次选择明文发送。该选择不会保存，下一条消息仍会默认加密。
+        </p>
+        <button class="plainfile-option primary" id="bigFileEncrypt" type="button">
+          <span class="plainfile-option-title">加密发送（推荐）</span>
+          <span class="plainfile-option-desc">内容全程加密，速度会慢一些，同一局域网内的其他设备无法读取。</span>
+          <span class="plainfile-badge">更安全</span>
+        </button>
+        <button class="plainfile-option" id="bigFilePlain" type="button">
+          <span class="plainfile-option-title">仅本次不加密</span>
+          <span class="plainfile-option-desc">文件以明文在局域网内传输，同网段的其他设备可能截获内容。本次之后自动恢复加密。</span>
+          <span class="plainfile-badge warn">有风险</span>
+        </button>
+        <p class="plainfile-note">仅在确认网络环境可信、且文件不涉及敏感内容时选择明文。</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="bigFileCancel">取消发送</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <div class="emoji-pop hidden" id="emojiPop"></div>
+  <div class="status-menu hidden" id="statusMenu">
+    <button class="status-item" data-status="在线" type="button">
+      <span class="status-dot" style="background:#57e389;box-shadow:0 0 0 2px rgba(87,227,137,.28)"></span>
+      <span class="status-item-label">在线</span>
+    </button>
+    <button class="status-item" data-status="忙碌" type="button">
+      <span class="status-dot" style="background:#e8a23d;box-shadow:0 0 0 2px rgba(232,162,61,.28)"></span>
+      <span class="status-item-label">忙碌</span>
+    </button>
+    <button class="status-item" data-status="离开" type="button">
+      <span class="status-dot" style="background:#97a3b0;box-shadow:0 0 0 2px rgba(151,163,176,.28)"></span>
+      <span class="status-item-label">离开</span>
+    </button>
+  </div>
+
+  <!-- 关于窗口 -->
+  <div class="modal-mask hidden" id="aboutMask">
+    <div class="modal modal-about">
+      <div class="modal-header">
+        <h2>关于秋鸿</h2>
+        <button class="icon-btn" id="aboutClose" title="关闭">
+          <svg><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="modal-body about-body">
+        <div class="about-logo">
+          <svg viewBox="0 0 96 96">
+            <defs>
+              <linearGradient id="qhMarkAbout" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#14524c"/>
+                <stop offset="1" stop-color="#d08a3e"/>
+              </linearGradient>
+            </defs>
+            <rect x="6" y="6" width="84" height="84" rx="22" fill="url(#qhMarkAbout)"/>
+            <path d="M21 50c7-2 12-7 15-14 3 8 8 13 15 15 7-2 12-7 15-15 3 7 8 12 15 14"
+                  fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M44 64c5 3 11 3 16 0" fill="none" stroke="rgba(255,255,255,0.75)"
+                  stroke-width="3.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="about-app-name">秋鸿</div>
+        <div class="about-app-sub">局域网即时通讯 · 兼容内网通 / 飞鸽 / 飞秋</div>
+
+        <table class="about-table">
+          <tr><th>版本</th><td id="aboutVersion">—</td></tr>
+          <tr><th>作者</th><td>秋鸿团队</td></tr>
+          <tr><th>仓库地址</th><td class="about-repos">
+            <a href="#" id="aboutRepoGitee">https://gitee.com/gw-tools/qiuhong</a>
+            <a href="#" id="aboutRepoGithub">https://github.com/gaowcn/qiuhong</a>
+          </td></tr>
+          <tr><th>联系邮箱</th><td><a href="#" id="aboutEmail">gaow_tools@163.com</a></td></tr>
+          <tr><th>QQ</th><td>513342847</td></tr>
+          <tr><th>许可协议</th><td><span id="aboutLicense">PolyForm Noncommercial 1.0.0</span></td></tr>
+        </table>
+
+        <div class="about-license">
+          <button class="mini-btn ghost" id="aboutLicenseBtn" type="button">查看完整许可协议</button>
+          <pre class="about-license-text hidden" id="aboutLicenseText"></pre>
+        </div>
+
+        <div class="about-footer">
+          <p>© 2026 秋鸿 Qiuhong. All rights reserved.</p>
+          <p>基于 IPMsg 协议实现，免服务器点对点通信。</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="aboutClose2">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 联系人信息窗口 -->
+  <div class="modal-mask hidden" id="contactInfoMask">
+    <div class="modal modal-info">
+      <div class="modal-header">
+        <h2>联系人信息</h2>
+        <button class="icon-btn" id="contactInfoClose" title="关闭">
+          <svg><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="modal-body info-body">
+        <table class="about-table info-table" id="contactInfoTable"></table>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="contactInfoClose2">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask hidden" id="groupInfoMask">
+    <div class="modal modal-info">
+      <div class="modal-header">
+        <h2>群信息</h2>
+        <button class="icon-btn" id="groupInfoClose" title="关闭" aria-label="关闭">
+          <svg><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="modal-body info-body">
+        <div class="group-info-head">
+          <div class="group-info-name" id="groupInfoName"></div>
+          <div class="group-info-count" id="groupInfoCount"></div>
+        </div>
+        <table class="about-table info-table">
+          <thead><tr><th>成员</th><th>状态</th><th>通信安全</th></tr></thead>
+          <tbody id="groupInfoMembers"></tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="groupInfoDissolve">解散群聊</button>
+        <button class="btn btn-primary" id="groupInfoClose2">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="drop-overlay hidden" id="dropOverlay">
+    <div class="drop-card">
+      <svg><use href="#i-clip"></use></svg>
+      <div class="drop-title">松开即可发送文件</div>
+      <div class="drop-sub" id="dropSub">拖入的文件会发送给当前聊天</div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

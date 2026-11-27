@@ -1,0 +1,3790 @@
+/* B1：单一语义 token 源（青黛 + 秋橙）。B2 深色模式只需覆盖这一层；
+   旧 --blue/--line/... 以别名保留，引用处无需改动。取值与此前生效值一致，浅色模式零变化。 */
+:root {
+  /* 语义 token */
+  --surface: #e9f1ee;          /* 应用底色（当前生效值，原 body 覆盖层 #e9f1ee） */
+  --surface-2: #f5f9f7;        /* 面板 / 侧栏 */
+  --surface-3: #fbfdff;        /* 次级面板 */
+  --surface-elevated: #ffffff; /* 卡片 / 弹窗 / 输入区 */
+  --text-1: #26332f;           /* 主文字 */
+  --text-2: #566a64;           /* 次要文字 */
+  --text-3: #879b93;           /* 弱化文字 */
+  --border: #e2ece7;           /* 分隔线 / 边框 */
+  --accent: #0f766e;           /* 主色：青黛 */
+  --accent-strong: #0b5d57;    /* 主色按下 / 深色 */
+  --accent-soft: #e7f4f1;      /* 主色浅底 */
+  --amber: #d98a2b;            /* 秋橙：发出 / 高亮 */
+  --warn: #d98a2b;
+  --danger: #b42318;
+  --success: #2f8a56;
+  --shadow: 0 12px 34px rgba(18, 58, 55, 0.16);
+
+  /* 向后兼容别名（值 = 此前生效值，浅色模式不变） */
+  --blue: var(--accent);
+  --blue-strong: var(--accent-strong);
+  --blue-soft: var(--accent-soft);
+  --line: var(--border);
+  --panel: var(--surface-2);
+  --text: var(--text-1);
+  --text-soft: var(--text-2);
+  --muted: var(--text-3);
+  --white: var(--surface-elevated);
+  --green: #41c46a;
+  /* 已移除零引用变量：--blue-deep */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue",
+    "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* B6：body 的 user-select:none 不波及输入框，搜索词等可被选中复制 */
+input,
+textarea {
+  user-select: text;
+}
+
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  display: block;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.app {
+  display: flex;
+  height: 100vh;
+  min-width: 880px;
+  background: var(--white);
+}
+
+/* ---------------- Sidebar ---------------- */
+.sidebar {
+  width: 252px;
+  flex: 0 0 252px;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border-right: 1px solid #dbe5f1;
+  position: relative;
+}
+
+.profile {
+  position: relative;
+  padding: 38px 14px 12px;
+  color: #fff;
+  background: linear-gradient(155deg, #0a3567 0%, #11518f 45%, #1c74c6 100%);
+  overflow: hidden;
+  -webkit-app-region: drag;
+}
+
+.profile .profile-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+      120% 90% at 85% 0%,
+      rgba(108, 195, 255, 0.45) 0%,
+      rgba(108, 195, 255, 0) 55%
+    ),
+    linear-gradient(115deg, transparent 55%, rgba(255, 255, 255, 0.08) 55%);
+  pointer-events: none;
+}
+
+.profile::after {
+  content: "";
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  bottom: -26px;
+  height: 58px;
+  background: radial-gradient(
+    55% 120% at 30% 20%,
+    rgba(255, 255, 255, 0.18),
+    rgba(255, 255, 255, 0) 70%
+  );
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+
+.profile-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.avatar {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(145deg, #57a9f5, #1c6cc0);
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 2px 6px rgba(9, 37, 70, 0.25);
+  overflow: hidden;
+}
+
+.avatar.self {
+  cursor: default;
+}
+
+.avatar.tiny {
+  width: 32px;
+  height: 32px;
+  flex-basis: 32px;
+  font-size: 13px;
+  border-radius: 5px;
+  border-width: 1px;
+}
+
+.avatar.xs {
+  width: 30px;
+  height: 30px;
+  flex-basis: 30px;
+  font-size: 12px;
+  border-radius: 4px;
+  border-width: 0;
+  box-shadow: none;
+}
+
+.profile-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.profile-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  z-index: 2;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+
+.profile-name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-shadow: 0 1px 2px rgba(5, 28, 56, 0.35);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* B4：侧栏内用满可用宽度，CJK 昵称不再第 8 个字就截断；完整昵称放 title */
+  max-width: 100%;
+  min-width: 0;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #57e389;
+  box-shadow: 0 0 0 2px rgba(87, 227, 137, 0.28);
+  flex: 0 0 auto;
+}
+
+.profile-status {
+  margin-top: 3px;
+  margin-left: -6px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.82);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  -webkit-app-region: no-drag;
+}
+
+.profile-status::after {
+  content: "▾";
+  font-size: 9px;
+  opacity: 0.72;
+}
+
+.profile-status:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  text-decoration: none;
+}
+
+.profile-btn {
+  color: rgba(255, 255, 255, 0.85) !important;
+  -webkit-app-region: no-drag;
+}
+
+.profile-btn:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+
+.profile-sub {
+  position: relative;
+  z-index: 1;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.profile-sub .mini {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2;
+}
+
+/* IP 地址前的 IP 标识图标（跟随文字颜色） */
+.profile-sub .ip-icon {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  background: currentColor;
+  -webkit-mask-image: url("assets/ip.png");
+  -webkit-mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  opacity: 0.9;
+}
+
+.profile-sub span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-box {
+  position: relative;
+  margin: 10px 10px 8px;
+  flex: 0 0 auto;
+}
+
+.search-box input {
+  width: 100%;
+  height: 32px;
+  border: 1px solid #d6e2f0;
+  background: #fff;
+  border-radius: 16px;
+  padding: 0 30px 0 31px;
+  font-size: 12.5px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.search-box input::placeholder {
+  color: #9aa8b8;
+}
+
+.search-box input:focus {
+  border-color: #8dc0f2;
+  box-shadow: 0 0 0 3px rgba(31, 124, 224, 0.1);
+}
+
+.search-icon {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  width: 16px;
+  height: 16px;
+  color: #8fa3b8;
+  stroke-width: 2;
+}
+
+.search-clear {
+  position: absolute;
+  right: 6px;
+  top: 5px;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  background: transparent;
+  color: #93a5b8;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.search-clear svg {
+  width: 14px;
+  height: 14px;
+}
+
+.sidebar-tabs {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 14px;
+  border-bottom: 1px solid #e2eaf4;
+  flex: 0 0 36px;
+}
+
+.tab {
+  border: 0;
+  background: transparent;
+  height: 36px;
+  padding: 0 2px;
+  font-size: 13px;
+  color: #64748a;
+  cursor: pointer;
+  position: relative;
+  font-family: inherit;
+}
+
+.tab:hover {
+  color: var(--blue);
+}
+
+.tab.active {
+  color: var(--blue-strong);
+  font-weight: 600;
+}
+
+.tab.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--blue);
+}
+
+.tab-spacer {
+  flex: 1;
+}
+
+.icon-btn {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #6b7d92;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.15s, color 0.15s;
+  -webkit-app-region: no-drag;
+}
+
+.icon-btn:hover {
+  background: rgba(31, 124, 224, 0.09);
+  color: var(--blue-strong);
+}
+
+.icon-btn:active {
+  background: rgba(31, 124, 224, 0.16);
+}
+
+.icon-btn.small svg {
+  width: 16px;
+  height: 16px;
+}
+
+.icon-btn:disabled,
+.tool-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Contact list */
+.contact-list {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 0 10px;
+  min-height: 0;
+}
+
+.contact-list::-webkit-scrollbar,
+.messages::-webkit-scrollbar,
+textarea::-webkit-scrollbar {
+  width: 7px;
+}
+
+.contact-list::-webkit-scrollbar-thumb,
+.messages::-webkit-scrollbar-thumb,
+textarea::-webkit-scrollbar-thumb {
+  background: #c8d6e6;
+  border-radius: 4px;
+}
+
+.contact-list::-webkit-scrollbar-thumb:hover,
+.messages::-webkit-scrollbar-thumb:hover {
+  background: #aebfd3;
+}
+
+.group-block {
+  margin-bottom: 2px;
+}
+
+.group-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px 0 10px;
+  color: #5a6b80;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.group-header:hover {
+  background: #e9f2fc;
+}
+
+.group-header .chevron {
+  width: 12px;
+  height: 12px;
+  color: #93a4b8;
+  transition: transform 0.15s;
+  flex: 0 0 auto;
+}
+
+.group-block.collapsed .chevron {
+  transform: rotate(0deg);
+}
+
+.group-block:not(.collapsed) .chevron {
+  transform: rotate(90deg);
+}
+
+.group-count {
+  color: #9aabbe;
+  font-weight: 400;
+}
+
+.group-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.contact {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 48px;
+  padding: 0 12px 0 18px;
+  cursor: pointer;
+  position: relative;
+  color: #33414f;
+}
+
+.contact:hover {
+  background: #e8f1fb;
+}
+
+.contact.selected {
+  background: linear-gradient(100deg, #3d94ee 0%, #2274d3 100%);
+  color: #fff;
+}
+
+.contact.selected .contact-sub {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.contact-avatar {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(20, 50, 80, 0.18);
+  position: relative;
+}
+
+.contact-avatar .presence {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--green);
+  border: 2px solid #fff;
+}
+
+.contact-main {
+  min-width: 0;
+  flex: 1;
+  line-height: 1.35;
+}
+
+.contact-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.contact-name {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contact-sub {
+  font-size: 11px;
+  color: #93a2b4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+
+.contact-badge {
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #ff5b5b;
+  color: #fff;
+  font-size: 10px;
+  line-height: 17px;
+  text-align: center;
+  font-weight: 600;
+  flex: 0 0 auto;
+}
+
+.contact.selected .contact-badge {
+  background: #fff;
+  color: #e5484d;
+}
+
+.list-empty {
+  padding: 42px 24px;
+  text-align: center;
+  color: #93a4b7;
+  font-size: 12px;
+  line-height: 1.8;
+  user-select: text;
+}
+
+.list-empty svg {
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 10px;
+  color: #b8c9db;
+  stroke-width: 1.4;
+}
+
+.sidebar-footer {
+  flex: 0 0 38px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px;
+  border-top: 1px solid #e2eaf4;
+  background: #f7fafd;
+}
+
+.tool-btn {
+  width: 29px;
+  height: 29px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #74869a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.tool-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.tool-btn:hover {
+  background: #e6f0fb;
+  color: var(--blue-strong);
+}
+
+/* ---------------- Chat pane ---------------- */
+.chat-pane {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  position: relative;
+}
+
+.chat-header {
+  flex: 0 0 56px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px 0 22px;
+  border-bottom: 1px solid #e5edf6;
+  background: linear-gradient(180deg, #ffffff, #fbfdff);
+  -webkit-app-region: drag;
+}
+
+.chat-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.chat-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #24303d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-subtitle {
+  margin-top: 2px;
+  font-size: 11px;
+  color: #93a2b4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  -webkit-app-region: no-drag;
+}
+
+/* Windows 无边框窗口的自绘按钮 */
+.window-controls {
+  display: none;
+  align-self: center;
+  margin-left: 6px;
+  padding-right: 6px;
+  gap: 2px;
+  -webkit-app-region: no-drag;
+}
+
+body.platform-win32 .window-controls {
+  display: flex;
+}
+
+body.platform-win32 .chat-header {
+  padding-right: 0;
+}
+
+/* B3：Windows 自绘标题栏，不需要给 macOS 红绿灯留 38px */
+body.platform-win32 .profile {
+  padding-top: 14px;
+}
+
+.win-btn {
+  width: 36px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #5d6b7c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+
+.win-btn svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 1.2;
+}
+
+.win-btn:hover {
+  background: rgba(15, 60, 110, 0.08);
+  color: #24303d;
+}
+
+.win-btn.win-close:hover {
+  background: #e81123;
+  color: #fff;
+}
+
+.win-btn .ico-restore {
+  display: none;
+}
+
+.win-btn.is-maximized .ico-max {
+  display: none;
+}
+
+.win-btn.is-maximized .ico-restore {
+  display: block;
+}
+
+.chat-body {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fbfdff 0%, #f3f9fe 55%, #eaf5fd 100%);
+}
+
+.bg-mountains {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 46%;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.bg-mountains svg {
+  width: 100%;
+  height: 100%;
+  stroke: none;
+}
+
+.messages {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: 16px 26px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 1;
+}
+
+/* 聊天记录分页条：独立于消息滚动区，固定在顶部且不占位覆盖消息 */
+.message-pager-host {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8fbf9;
+  border-bottom: 1px solid #e3ece8;
+  box-sizing: border-box;
+}
+
+.message-pager-host.hidden {
+  display: none;
+}
+
+.chat-body.has-pager .messages {
+  top: 24px;
+  padding-top: 8px;
+}
+
+.msg-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 10px;
+  line-height: 1;
+  color: #64766f;
+  /* B5：页码数字等宽，翻页时不抖动 */
+  font-variant-numeric: tabular-nums;
+}
+
+.msg-pager button {
+  height: 16px;
+  padding: 0 7px;
+  border: 1px solid #cfe0d9;
+  border-radius: 8px;
+  background: #fff;
+  color: #2f6b62;
+  font-family: inherit;
+  font-size: 10px;
+  line-height: 14px;
+  cursor: pointer;
+}
+
+.msg-pager button:hover:not(:disabled) {
+  background: #eef8f5;
+}
+
+.msg-pager button:disabled {
+  color: #b3c0bb;
+  border-color: #e3ebe8;
+  cursor: default;
+}
+
+.empty-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  overflow-y: auto;
+  text-align: center;
+  padding: 20px 30px 70px;
+  z-index: 2;
+  color: #8091a6;
+}
+
+/* 窗口较矮时从顶部开始滚动，避免居中的长内容上下被裁切 */
+@media (max-height: 640px) {
+  .empty-state {
+    justify-content: flex-start;
+  }
+}
+
+/* 未选中会话：隐藏输入区与标题栏操作，只保留图标与使用说明 */
+.chat-pane.is-empty .composer,
+.chat-pane.is-empty .chat-actions {
+  display: none;
+}
+
+.chat-pane.is-empty .empty-state {
+  padding-bottom: 26px;
+}
+
+.empty-logo svg {
+  width: 84px;
+  height: 84px;
+  stroke: none;
+  filter: drop-shadow(0 8px 18px rgba(31, 124, 224, 0.2));
+}
+
+.empty-title {
+  margin-top: 16px;
+  font-size: 19px;
+  font-weight: 600;
+  color: #31506f;
+  letter-spacing: 0.5px;
+}
+
+.empty-desc {
+  margin-top: 8px;
+  max-width: 380px;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: #8294a8;
+}
+
+.empty-tags {
+  margin-top: 16px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.empty-tags span {
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: rgba(31, 124, 224, 0.08);
+  color: #3f7fc1;
+  font-size: 11px;
+}
+
+.empty-guide {
+  margin-top: 18px;
+  width: 100%;
+  max-width: 640px;
+  text-align: left;
+}
+
+.empty-guide-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #9aa9ba;
+}
+
+.empty-guide-title::before,
+.empty-guide-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(31, 124, 224, 0.14);
+}
+
+.empty-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+
+.guide-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(31, 124, 224, 0.08);
+}
+
+.guide-icon {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  color: #3f7fc1;
+}
+
+.guide-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #3c5875;
+}
+
+.guide-item p {
+  margin: 3px 0 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #8294a8;
+}
+
+.guide-item kbd {
+  padding: 1px 5px;
+  border: 1px solid rgba(31, 124, 224, 0.16);
+  border-radius: 4px;
+  background: rgba(31, 124, 224, 0.08);
+  color: #3f7fc1;
+  font-family: inherit;
+  font-size: 10.5px;
+}
+
+.time-divider {
+  align-self: center;
+  color: #9babbd;
+  font-size: 11px;
+  margin: 4px 0 2px;
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.msg-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  max-width: 100%;
+  animation: msgIn 0.18s ease-out;
+}
+
+@keyframes msgIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.msg-row.out {
+  flex-direction: row-reverse;
+}
+
+.msg-body {
+  max-width: min(68%, 560px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.msg-row.out .msg-body {
+  align-items: flex-end;
+}
+
+.msg-name {
+  font-size: 11px;
+  color: #93a3b6;
+  padding: 0 2px;
+}
+
+.msg-body > .msg-name {
+  margin-bottom: 3px;
+}
+
+.bubble {
+  padding: 9px 12px;
+  border-radius: 3px 9px 9px 9px;
+  background: #ffffff;
+  border: 1px solid #e2ebf5;
+  color: #273444;
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  /* B4：拉丁 URL 不再从词中间切断，CJK 仍可任意处断行 */
+  overflow-wrap: anywhere;
+  user-select: text;
+  box-shadow: 0 1px 2px rgba(30, 70, 120, 0.04);
+}
+
+.msg-row.out .bubble {
+  background: #cfe7ff;
+  border-color: #b9dbfb;
+  border-radius: 9px 3px 9px 9px;
+  user-select: text;
+}
+
+/* 文本气泡与复制按钮 */
+.bubble-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  max-width: 100%;
+}
+
+/* 自己发出的消息：复制按钮放在气泡左侧 */
+.msg-row.out .bubble-wrap {
+  flex-direction: row-reverse;
+}
+
+.bubble-wrap .bubble {
+  min-width: 0;
+}
+
+.copy-btn {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #8fa0b3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.45;
+  transition: opacity 0.15s, background 0.15s, color 0.15s;
+}
+
+.copy-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.8;
+}
+
+.msg-row:hover .copy-btn {
+  opacity: 1;
+}
+
+.copy-btn:hover {
+  background: rgba(15, 118, 110, 0.1);
+  color: #0f766e;
+}
+
+.copy-btn.copied {
+  color: #0f766e;
+  opacity: 1;
+}
+
+.msg-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  color: #a3b2c4;
+  padding: 0 2px;
+  /* 图标与“已读/已送达”等状态必须同处一行，不能被压窄后折行 */
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.msg-meta > * {
+  flex: 0 0 auto;
+}
+
+.msg-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.msg-meta svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2;
+}
+
+.msg-meta .read {
+  color: #3f8fdd;
+}
+
+.file-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 238px;
+  max-width: 330px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #dfe9f5;
+  box-shadow: 0 2px 8px rgba(30, 70, 120, 0.06);
+  user-select: none;
+}
+
+.msg-row.out .file-card {
+  background: #f5fbff;
+  border-color: #c9e2fb;
+}
+
+.file-icon {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 7px;
+  background: linear-gradient(145deg, #e8f4ff, #d5eaff);
+  color: #2b7fd8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.file-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.file-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.file-name {
+  font-size: 12.5px;
+  color: #2c3b4b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-info {
+  margin-top: 3px;
+  font-size: 11px;
+  color: #94a4b6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* B5：等宽数字，传输中大小/百分比变化不再重排 */
+  font-variant-numeric: tabular-nums;
+}
+
+.progress {
+  margin-top: 6px;
+  height: 4px;
+  border-radius: 3px;
+  background: #e8f0fa;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #3d94ee, #1f7ce0);
+  transition: width 0.15s linear;
+}
+
+.file-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+/* B1：mini-btn 统一到青黛色板（原为参考产品蓝 #eaf3fd/#2b72bd） */
+.mini-btn {
+  border: 0;
+  border-radius: 4px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.mini-btn:hover {
+  background: #d4ebe2;
+}
+
+.mini-btn.primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.mini-btn.primary:hover {
+  background: var(--accent-strong);
+}
+
+.mini-btn.ghost {
+  background: transparent;
+  color: var(--text-3);
+}
+
+/* 传输中的「停止接收 / 停止发送」：红色实心，避免和普通操作混淆 */
+.mini-btn.danger {
+  background: #e5484d;
+  color: #fff;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 13px;
+  box-shadow: 0 1px 3px rgba(229, 72, 77, 0.35);
+}
+
+.mini-btn.danger:hover {
+  background: #d33a3f;
+}
+
+.mini-btn.danger:active {
+  background: #bf2f34;
+}
+
+/* Composer */
+.composer {
+  flex: 0 0 168px;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid #e4ecf5;
+  background: linear-gradient(180deg, #fbfdff, #f6fafe);
+  padding: 6px 14px 10px;
+}
+
+.composer-tools {
+  flex: 0 0 30px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.composer-tools .tool-btn {
+  width: 28px;
+  height: 28px;
+  color: #7d8fa3;
+}
+
+.composer-hint {
+  font-size: 10.5px;
+  color: #aab8c8;
+  padding-right: 2px;
+}
+
+.composer textarea {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  resize: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #2a3644;
+  padding: 4px 2px;
+  user-select: text;
+}
+
+/* 拖入/选择后暂存待发送的文件 */
+.composer.has-staged {
+  flex-basis: 202px;
+}
+
+.staged-files {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 60px;
+  overflow-y: auto;
+  padding: 2px 0 4px;
+}
+
+.staged-files.hidden {
+  display: none;
+}
+
+.staged-file {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid #dce8e4;
+  border-radius: 6px;
+  background: #f2f8f6;
+  font-size: 11.5px;
+  color: #46564f;
+}
+
+.staged-file-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 13px;
+  height: 13px;
+  color: #5f8f84;
+}
+
+.staged-file-icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+.staged-file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.staged-file-size {
+  flex: 0 0 auto;
+  color: #93a29b;
+}
+
+.staged-file-remove {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #98a8a1;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.staged-file-remove:hover {
+  color: #c96a6a;
+}
+
+.composer textarea::placeholder {
+  color: #a7b5c6;
+}
+
+.composer textarea:disabled {
+  cursor: default;
+}
+
+.composer-footer {
+  flex: 0 0 34px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: #73859a;
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkbox input {
+  width: 13px;
+  height: 13px;
+  accent-color: var(--blue);
+  margin: 0;
+}
+
+.checkbox.block {
+  display: flex;
+  margin: 7px 0;
+  font-size: 12.5px;
+  color: #4e5f73;
+}
+
+.send-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+
+.btn {
+  border: 0;
+  border-radius: 15px;
+  height: 30px;
+  padding: 0 18px;
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: background 0.15s, opacity 0.15s;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #2f8bea, #1a72d4);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(26, 114, 212, 0.28);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #3d97f2, #1f7ce0);
+}
+
+.btn-ghost {
+  background: #edf3fa;
+  color: #5a6c81;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: #e2ebf6;
+}
+
+#securityIgnoreChange {
+  color: #b4463f;
+  background: #fdf3f2;
+}
+
+#securityIgnoreChange:hover:not(:disabled) {
+  background: #fbe7e5;
+}
+
+#securityDescription {
+  white-space: pre-line;
+}
+
+.btn-ghost.small {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+
+.btn-icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---------------- Modal ---------------- */
+/* 拖拽发送提示 */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(16, 38, 66, 0.32);
+  backdrop-filter: blur(2px);
+  pointer-events: none;
+  animation: fadeIn 0.12s ease-out;
+}
+
+.drop-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 280px;
+  padding: 28px 36px;
+  border-radius: 16px;
+  border: 1.5px dashed rgba(20, 82, 76, 0.45);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 18px 46px rgba(16, 46, 64, 0.22);
+  color: #14524c;
+}
+
+.drop-card svg {
+  width: 34px;
+  height: 34px;
+}
+
+.drop-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.drop-sub {
+  font-size: 12px;
+  color: #6d8296;
+}
+
+.drop-sub.warn {
+  color: #c2691f;
+}
+
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 38, 66, 0.32);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn 0.15s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modal {
+  width: 600px;
+  max-width: calc(100vw - 60px);
+  max-height: calc(100vh - 60px);
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: popIn 0.18s ease-out;
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-header {
+  flex: 0 0 50px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px 0 22px;
+  border-bottom: 1px solid #e8eff7;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  flex: 1;
+}
+
+.modal-body {
+  padding: 18px 22px;
+  overflow-y: auto;
+}
+
+/* 关于窗口 */
+.modal-about {
+  width: 460px;
+  max-width: 90vw;
+}
+
+.about-body {
+  padding: 20px 28px 14px;
+  text-align: center;
+  user-select: text;
+}
+
+.about-logo {
+  width: 72px;
+  height: 72px;
+  margin: 4px auto 10px;
+}
+
+.about-logo svg {
+  width: 100%;
+  height: 100%;
+}
+
+.about-app-name {
+  font-size: 20px;
+  font-weight: 700;
+  color: #2e4a43;
+  letter-spacing: 1px;
+}
+
+.about-app-sub {
+  font-size: 12px;
+  color: #81988e;
+  margin-top: 4px;
+  margin-bottom: 16px;
+}
+
+.about-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  text-align: left;
+  margin-bottom: 16px;
+}
+
+.about-table th {
+  width: 92px;
+  padding: 6px 8px;
+  font-weight: 500;
+  color: #607489;
+  text-align: right;
+  border-bottom: 1px solid #eef3f8;
+}
+
+.about-table td {
+  padding: 6px 8px;
+  color: #2c3a49;
+  border-bottom: 1px solid #eef3f8;
+}
+
+.about-table td a {
+  color: #1f7ce0;
+  text-decoration: none;
+}
+
+.about-table td a:hover {
+  text-decoration: underline;
+}
+
+.about-repos a {
+  display: block;
+  line-height: 1.7;
+  word-break: break-all;
+}
+
+.about-footer {
+  padding-top: 6px;
+  font-size: 11.5px;
+  color: #97a99f;
+  line-height: 1.6;
+}
+
+.about-footer p {
+  margin: 0;
+}
+
+.form-row {
+  margin-bottom: 14px;
+}
+
+.form-row label {
+  display: block;
+  font-size: 12px;
+  color: #5c6e83;
+  margin-bottom: 6px;
+}
+
+.form-row input[type="text"],
+.form-row input[type="number"],
+.form-row textarea {
+  width: 100%;
+  height: 32px;
+  border: 1px solid #d9e4f0;
+  border-radius: 5px;
+  padding: 0 10px;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: #2c3a49;
+  outline: none;
+  background: #fbfdff;
+}
+
+.form-row textarea {
+  height: auto;
+  min-height: 54px;
+  padding: 7px 10px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.form-row input:focus,
+.form-row textarea:focus {
+  border-color: #8fc3f5;
+  box-shadow: 0 0 0 3px rgba(31, 124, 224, 0.1);
+  background: #fff;
+}
+
+.form-row.two {
+  display: flex;
+  gap: 14px;
+}
+
+.form-row.two > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.dir-row {
+  display: flex;
+  gap: 6px;
+}
+
+.dir-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.hint {
+  margin: 5px 0 0;
+  font-size: 11px;
+  color: #95a5b7;
+  line-height: 1.6;
+}
+
+.hint.warn {
+  color: #bd7b2e;
+  background: #fff8ec;
+  border: 1px solid #f4e3c6;
+  padding: 8px 10px;
+  border-radius: 5px;
+  margin-top: 4px;
+}
+
+/* 联系人信息窗口 */
+.modal-info {
+  width: 460px;
+  max-width: 90vw;
+}
+
+.info-body {
+  padding: 18px 26px 10px;
+  user-select: text;
+}
+
+.info-table {
+  margin-bottom: 6px;
+}
+
+.info-table th {
+  width: 86px;
+}
+
+/* ---------------- 设置窗口 ---------------- */
+.modal-settings {
+  width: 640px;
+  height: 620px;
+  max-height: calc(100vh - 80px);
+}
+
+.settings-body {
+  padding: 14px 16px 16px;
+  background: #f4f8fc;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* 左侧分区导航 + 右侧内容 */
+.settings-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.settings-nav {
+  flex: 0 0 108px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.settings-nav-item {
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #5a6f85;
+  font-family: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.settings-nav-item:hover {
+  background: #eaf2fb;
+  color: #2f6fb5;
+}
+
+.settings-nav-item.active {
+  background: #e3effc;
+  color: #1f6fc7;
+  font-weight: 600;
+}
+
+.settings-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-content .settings-section {
+  display: none;
+  margin-bottom: 0;
+}
+
+.settings-content .settings-section.active {
+  display: block;
+}
+
+/* 分区内的行之间留出呼吸空间，避免紧贴上方说明文字 */
+.settings-section .form-row {
+  margin-top: 14px;
+}
+
+.settings-section .settings-head + .form-row {
+  margin-top: 0;
+}
+
+.settings-section .hint.warn {
+  margin-bottom: 4px;
+}
+
+.switch-list.spaced {
+  margin-top: 16px;
+}
+
+#protectKeyBtn {
+  margin-top: 10px;
+}
+
+.settings-section {
+  background: #fff;
+  border: 1px solid #e6eef7;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 2px rgba(31, 72, 118, 0.04);
+}
+
+.settings-section:last-child {
+  margin-bottom: 0;
+}
+
+.settings-head {
+  margin-bottom: 13px;
+}
+
+.settings-head h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #2f4358;
+}
+
+.settings-head p {
+  margin: 3px 0 0;
+  font-size: 11px;
+  color: #93a4b7;
+}
+
+.settings-section .form-row:last-child {
+  margin-bottom: 0;
+}
+
+.form-row select {
+  width: 100%;
+  height: 32px;
+  border: 1px solid #d9e4f0;
+  border-radius: 5px;
+  padding: 0 8px;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: #2c3a49;
+  background: #fbfdff;
+  outline: none;
+}
+
+.form-row select:focus {
+  border-color: #8fc3f5;
+  box-shadow: 0 0 0 3px rgba(31, 124, 224, 0.1);
+  background: #fff;
+}
+
+/* 开关式选项 */
+.switch-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.switch-row:hover {
+  background: #f7fbff;
+}
+
+.switch-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.switch-title {
+  font-size: 12.5px;
+  color: #33475c;
+}
+
+.switch-desc {
+  font-size: 11px;
+  color: #93a4b7;
+  line-height: 1.5;
+}
+
+.switch {
+  position: relative;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 20px;
+}
+
+.switch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.switch i {
+  display: block;
+  width: 34px;
+  height: 20px;
+  border-radius: 10px;
+  background: #d7e2ee;
+  transition: background 0.15s;
+  position: relative;
+}
+
+.switch i::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(24, 50, 80, 0.22);
+  transition: transform 0.15s;
+}
+
+.switch input:checked + i {
+  background: #2f8bea;
+}
+
+.switch input:checked + i::after {
+  transform: translateX(14px);
+}
+
+.switch input:focus-visible + i {
+  box-shadow: 0 0 0 3px rgba(31, 124, 224, 0.18);
+}
+
+.settings-footer-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  font-size: 11.5px;
+  color: #8b9c94;
+}
+
+#settingsMask .modal-footer {
+  background: #fff;
+}
+
+/* 新建群聊 - 成员选择 */
+.member-list {
+  margin-top: 2px;
+  max-height: 230px;
+  overflow-y: auto;
+  border: 1px solid #e3ecf6;
+  border-radius: 6px;
+  background: #fbfdff;
+  padding: 4px;
+}
+
+.form-row .member-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  margin-bottom: 0;
+  border-radius: 5px;
+  cursor: pointer;
+  user-select: none;
+  font-size: inherit;
+}
+
+.member-item:hover {
+  background: #f0f7ff;
+}
+
+.member-item input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  accent-color: #1f7ce0;
+  flex: 0 0 auto;
+}
+
+.member-main {
+  min-width: 0;
+}
+
+.member-name {
+  font-size: 12.5px;
+  color: #2b3a4a;
+}
+
+.member-sub {
+  margin-top: 1px;
+  font-size: 11px;
+  color: #94a4b6;
+}
+
+.member-empty {
+  padding: 14px 10px;
+  font-size: 12px;
+  color: #93a3b6;
+  text-align: center;
+}
+
+.modal-footer {
+  flex: 0 0 56px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  border-top: 1px solid #e8eff7;
+  background: #fbfdff;
+}
+
+/* Toast / emoji */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  background: rgba(31, 45, 61, 0.92);
+  color: #fff;
+  font-size: 12px;
+  padding: 8px 16px;
+  border-radius: 18px;
+  z-index: 200;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  max-width: 70vw;
+  text-align: center;
+}
+
+.emoji-pop {
+  position: fixed;
+  z-index: 150;
+  width: 292px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #e0e9f4;
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(20, 50, 90, 0.18);
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+}
+
+.emoji-pop button {
+  border: 0;
+  background: transparent;
+  font-size: 18px;
+  line-height: 30px;
+  height: 30px;
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.emoji-pop button:hover {
+  background: #eef5fd;
+}
+
+/* 状态快捷切换菜单 */
+.status-menu {
+  position: fixed;
+  z-index: 1000;
+  min-width: 128px;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid #e2eaf3;
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(31, 56, 92, 0.18);
+  /* 菜单会覆盖在侧栏拖拽区上方，必须声明 no-drag，否则 Windows 上点不到 */
+  -webkit-app-region: no-drag;
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: #2c3a49;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+
+.status-item:hover {
+  background: #eef5fd;
+}
+
+.status-item .status-dot {
+  width: 8px;
+  height: 8px;
+  margin: 0;
+  flex: 0 0 8px;
+}
+
+/* 兼容模式提示条 */
+.notice-bar {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  transform: translateX(-50%);
+  z-index: 3;
+  background: rgba(255, 248, 230, 0.95);
+  border: 1px solid #f1dfb8;
+  color: #a97321;
+  font-size: 11px;
+  padding: 5px 12px;
+  border-radius: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* 有分页条时，离线提示下移，避免被分页条遮挡 */
+.chat-body.has-pager .notice-bar {
+  top: 30px;
+}
+
+/* ============================================================
+   秋鸿视觉主题：青黛 + 秋橙 —— 组件级覆盖层
+   （token 已合并到文件顶部 :root；此处仅覆盖组件配色，不再重复定义变量）
+   ============================================================ */
+
+body {
+  background: var(--surface);
+}
+
+/* 个人头部：深松绿渐变 + 秋橙分隔线 */
+.profile {
+  background: linear-gradient(150deg, #123a37 0%, #1b4f49 56%, #2c6157 100%);
+  border-bottom: 3px solid #d98a2b;
+}
+
+.profile .profile-bg {
+  background: radial-gradient(
+      120% 90% at 85% 0%,
+      rgba(240, 190, 118, 0.32) 0%,
+      rgba(240, 190, 118, 0) 55%
+    ),
+    linear-gradient(115deg, transparent 55%, rgba(255, 255, 255, 0.05) 55%);
+}
+
+.profile::after {
+  display: none;
+}
+
+.profile-version {
+  margin-left: auto;
+  flex: 0 0 auto;
+  font-size: 10px;
+  letter-spacing: 0.4px;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+/* Tab：胶囊选中态 */
+.sidebar-tabs {
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tab {
+  height: 26px;
+  margin: 5px 0;
+  padding: 0 11px;
+  border-radius: 13px;
+  font-size: 12.5px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.tab:hover {
+  background: #eef6f3;
+  color: var(--blue-strong);
+}
+
+.tab.active {
+  background: #fdf1dc;
+  color: #9a5a10;
+  font-weight: 600;
+}
+
+.tab.active::after {
+  display: none;
+}
+
+.icon-btn:hover,
+.tool-btn:hover {
+  background: rgba(15, 118, 110, 0.1);
+  color: var(--blue-strong);
+}
+
+.icon-btn:active {
+  background: rgba(15, 118, 110, 0.18);
+}
+
+/* 联系人列表：秋橙左侧标记 + 米色选中底 */
+.contact:hover,
+.group-header:hover {
+  background: #eef6f3;
+}
+
+.contact.selected {
+  background: linear-gradient(90deg, #fdf1dc 0%, #fffaf1 100%);
+  color: #3a2c16;
+  box-shadow: inset 3px 0 0 #d98a2b;
+}
+
+.contact.selected .contact-sub {
+  color: #a07a3f;
+}
+
+.contact.selected .contact-badge {
+  background: #d98a2b;
+  color: #fff;
+}
+
+.sidebar-footer {
+  background: #f6faf8;
+  border-top-color: var(--line);
+}
+
+/* 聊天区：无山景，改为浅色网点纸纹 */
+.chat-body {
+  background: radial-gradient(120% 85% at 50% 0%, #fafdfb 0%, #f1f7f4 55%, #e9f2ee 100%);
+}
+
+.bg-texture {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image: radial-gradient(rgba(15, 118, 110, 0.12) 1px, transparent 1px);
+  background-size: 18px 18px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 28%, #000 100%);
+}
+
+.bg-mountains {
+  display: none;
+}
+
+.chat-header {
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+
+.chat-title {
+  color: #22332e;
+}
+
+.chat-subtitle {
+  color: #8b9c94;
+}
+
+/* 空状态 */
+.empty-logo svg {
+  filter: drop-shadow(0 8px 18px rgba(18, 58, 55, 0.2));
+}
+
+.empty-title {
+  color: #1f3a34;
+}
+
+.empty-tags span {
+  background: #fdf1dd;
+  color: #a0661a;
+}
+
+/* 使用说明（青黛 + 秋橙） */
+.empty-guide-title {
+  color: #93a69c;
+}
+
+.empty-guide-title::before,
+.empty-guide-title::after {
+  background: rgba(15, 118, 110, 0.14);
+}
+
+.guide-item {
+  background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(15, 118, 110, 0.1);
+}
+
+.guide-icon {
+  color: #0f766e;
+}
+
+.guide-title {
+  color: #2e4a43;
+}
+
+.guide-item p {
+  color: #7f938a;
+}
+
+.guide-item kbd {
+  border-color: #f0dfc0;
+  background: #fdf1dd;
+  color: #a0661a;
+}
+
+.empty-version {
+  margin-top: 14px;
+  font-size: 11px;
+  letter-spacing: 0.3px;
+  color: #93a69c;
+}
+
+/* 气泡：去尾巴的圆角卡片，自己为暖米色 */
+.bubble {
+  border-radius: 10px;
+  border-color: #e3eee9;
+  box-shadow: 0 1px 2px rgba(20, 60, 55, 0.05);
+}
+
+.msg-row.out .bubble {
+  background: #ffe9c4;
+  border-color: #f0d5a3;
+  border-radius: 10px;
+  color: #3c2f1a;
+}
+
+.msg-name {
+  color: #93a69c;
+}
+
+.msg-meta .read {
+  color: #0f766e;
+}
+
+.msg-meta .sending {
+  color: #a3b2c4;
+}
+
+.msg-meta.failed,
+.msg-meta.failed .failed {
+  color: #d15b5b;
+}
+
+.msg-meta.rejected,
+.msg-meta.rejected .rejected {
+  color: #c9821f;
+}
+
+.file-icon {
+  background: linear-gradient(145deg, #e8f5f1, #d7ece4);
+  color: #0f766e;
+}
+
+.msg-row.out .file-card {
+  background: #fffaf0;
+  border-color: #f0dcb6;
+}
+
+/* 输入区 */
+.composer {
+  border-top: 1px solid var(--line);
+  background: linear-gradient(180deg, #fbfdfc, #f5faf8);
+}
+
+.btn-primary {
+  background: linear-gradient(145deg, #12887c, #0b5d57);
+  border-color: #0b5d57;
+  box-shadow: 0 4px 10px rgba(11, 93, 87, 0.22);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(145deg, #0f766e, #09514b);
+}
+
+.composer textarea {
+  color: #2a3833;
+}
+
+.member-item:hover {
+  background: #eef6f3;
+}
+
+.member-item input[type="checkbox"] {
+  accent-color: #0f766e;
+}
+
+.member-list {
+  border-color: #e3ece7;
+  background: #fbfdfc;
+}
+
+/* 设置底部：版本与日志入口 */
+.about-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed #e2ece7;
+  font-size: 11.5px;
+  color: #8b9c94;
+}
+
+.btn.small {
+  height: 26px;
+  padding: 0 12px;
+  font-size: 11.5px;
+}
+
+/* 安全提示：新联系人标记 / 可执行文件警告 */
+.contact-new {
+  flex: 0 0 auto;
+  padding: 0 4px;
+  height: 14px;
+  line-height: 14px;
+  border-radius: 3px;
+  background: #fbe6c8;
+  color: #a15c0c;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.file-warn {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #b45309;
+}
+
+/* 本次未加密（超大文件为提高传输效率）的说明 */
+.file-plain-note {
+  margin-top: 5px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #9a5a10;
+  background: rgba(217, 138, 43, 0.09);
+  border: 1px solid rgba(217, 138, 43, 0.25);
+}
+
+/* 秋鸿身份与通信安全 */
+.contact-app-icon {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  border-radius: 4px;
+}
+
+.contact-name {
+  min-width: 0;
+}
+
+.security-status {
+  height: 28px;
+  max-width: 190px;
+  padding: 0 9px;
+  border: 1px solid #dce8e3;
+  border-radius: 14px;
+  background: #f6faf8;
+  color: #64766f;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+
+.security-status svg {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 13px;
+}
+
+.security-status span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.security-status.tofu,
+.security-status.secure {
+  color: #0f766e;
+  border-color: #b9dcd4;
+  background: #edf8f5;
+}
+
+.security-status.verified,
+.security-status.paired {
+  color: #fff;
+  border-color: #0f766e;
+  background: #0f766e;
+}
+
+.security-status.danger {
+  color: #b42318;
+  border-color: #f1c7c2;
+  background: #fff2f0;
+}
+
+.msg-security {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 2px;
+  color: #0f766e;
+}
+
+.msg-security.plain {
+  color: #a3b2c4;
+}
+
+.msg-security.danger {
+  color: #b42318;
+}
+
+.msg-security.verified,
+.msg-security.paired {
+  color: #0b5d57;
+}
+
+.msg-security svg {
+  width: 11px;
+  height: 11px;
+}
+
+.modal-security {
+  width: 570px;
+}
+
+.security-state-line {
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border-radius: 7px;
+  background: #edf8f5;
+  color: #0f766e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.security-state-line.verified,
+.security-state-line.paired {
+  background: #0f766e;
+  color: #fff;
+}
+
+.security-state-line.plain {
+  background: #f2f5f7;
+  color: #64766f;
+}
+
+.security-state-line.danger {
+  background: #fff2f0;
+  color: #b42318;
+}
+
+.pair-block {
+  margin: 14px 0;
+  padding: 16px 18px;
+  border: 1px dashed #b9dcd4;
+  border-radius: 12px;
+  background: #f4faf8;
+  text-align: center;
+}
+
+/* 手动配对的好处说明 */
+.pair-benefit {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid #e3ece7;
+  border-radius: 9px;
+  background: #fbfdfc;
+}
+
+.pair-benefit-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #2f4b44;
+  margin-bottom: 6px;
+}
+
+.pair-benefit ul {
+  margin: 0;
+  padding-left: 16px;
+  color: #64766f;
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.pair-benefit li + li {
+  margin-top: 4px;
+}
+
+.pair-label {
+  color: #64766f;
+  font-size: 12px;
+}
+
+.pair-code {
+  margin: 8px 0 6px;
+  color: #0b5d57;
+  font: 600 30px/1.2 monospace;
+  letter-spacing: 4px;
+  user-select: text;
+}
+
+.pair-tip {
+  color: #7b8d86;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* 大文件发送方式选择 */
+.modal-plainfile {
+  width: 470px;
+  max-width: 90vw;
+}
+
+/* B1：大文件弹窗统一到青黛色板（原为参考产品蓝） */
+.plainfile-size {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eef6f3;
+  color: var(--accent-strong);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.plainfile-intro {
+  margin: 0 0 14px;
+}
+
+.plainfile-option {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 13px 90px 13px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-elevated);
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.plainfile-option:hover {
+  border-color: #b9dcd4;
+  background: #f5faf8;
+  box-shadow: 0 2px 10px rgba(15, 118, 110, 0.08);
+}
+
+.plainfile-option.primary {
+  border-color: #b9dcd4;
+  background: linear-gradient(180deg, #f7fbf9, #eef6f1);
+}
+
+.plainfile-option.primary:hover {
+  border-color: #8fc7b8;
+}
+
+.plainfile-option-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-1);
+  margin-bottom: 4px;
+}
+
+.plainfile-option-desc {
+  display: block;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.plainfile-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e6f5ec;
+  color: #2f8a56;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.plainfile-badge.warn {
+  background: #fdf1e3;
+  color: #b07223;
+}
+
+.plainfile-note {
+  margin: 2px 0 0;
+  color: #a3b1c1;
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+/* ============================================================
+   A 级优化补充样式（A1 群信息 / A2 群发明细 / A3 文件死路 /
+   A4 消息状态 / A9 键盘可达 / A10 焦点可见 / A11 对比度 AA）
+   ============================================================ */
+
+/* A1：群信息弹窗 */
+.group-info-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.group-info-name {
+  font-size: 16px;
+  font-weight: 600;
+}
+.group-info-count {
+  font-size: 12px;
+  color: #566b62;
+}
+.info-table td.online-cell {
+  color: #2f8a56;
+  font-weight: 600;
+}
+.info-table td.offline-cell {
+  color: #6e7a74;
+}
+
+/* A2：群状态行可点击 + 发送中语义 */
+.msg-status-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.msg-status-btn:hover {
+  text-decoration: underline;
+}
+
+/* A2：群发明细弹窗 */
+.modal-delivery {
+  width: 380px;
+  max-width: 90vw;
+}
+.delivery-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 10px 12px;
+  background: #f5f9f7;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: #26332f;
+}
+.delivery-summary b {
+  font-weight: 600;
+}
+.delivery-list {
+  max-height: 280px;
+  overflow: auto;
+}
+.delivery-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 4px;
+  border-bottom: 1px solid #eef2f0;
+  font-size: 12px;
+}
+.delivery-name {
+  color: #26332f;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 240px;
+}
+.delivery-st {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.delivery-st.ok {
+  color: #2f8a56;
+}
+.delivery-st.blocked {
+  color: #b07223;
+}
+.delivery-st.failed {
+  color: #b42318;
+}
+
+/* A3：文件发送死路提示 */
+.file-dead-hint {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #566b62;
+}
+.file-dead-action {
+  background: none;
+  border: none;
+  padding: 0;
+  margin-left: 4px;
+  color: var(--blue, #0f766e);
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+}
+
+/* A4：失败消息重发按钮 */
+.msg-retry {
+  background: none;
+  border: 1px solid #cfd8d3;
+  color: #566b62;
+  font-size: 10.5px;
+  padding: 1px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  line-height: 1.6;
+}
+.msg-retry:hover {
+  background: #f0f4f2;
+}
+
+/* A9：联系人行键盘焦点（漫游 tabindex，仅键盘可见） */
+.contact[role="option"]:focus-visible {
+  outline: 2px solid var(--blue, #0f766e);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+
+/* A10：全局键盘焦点轮廓，鼠标聚焦不显示 */
+:focus-visible {
+  outline: 2px solid var(--blue, #0f766e);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+button:focus:not(:focus-visible),
+input:focus:not(:focus-visible),
+textarea:focus:not(:focus-visible),
+select:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* A11：弱化文字对比度提升至 WCAG AA（正文 ≥4.5:1 on #fff） */
+.group-count,
+.contact-sub,
+.msg-name,
+.msg-meta,
+.hint,
+.plainfile-note,
+.empty-version,
+.empty-desc {
+  color: #566b62;
+}
+
+/* ============================================================
+   B2：深色模式
+   生效配色由渲染层写入 :root[data-colorscheme]（system 跟随系统 / light / dark）。
+   所有深色规则统一挂在该属性下，系统模式与手动模式共用，不重复媒体查询。
+   ============================================================ */
+:root[data-colorscheme="dark"] {
+  color-scheme: dark;
+  /* 深色主题使用统一的蓝灰中性色 + 青玉主色；秋橙只保留给警告/失败等提醒语义。 */
+  --surface: #0d1418;
+  --surface-2: #121c21;
+  --surface-3: #172329;
+  --surface-elevated: #1c2a31;
+  --text-1: #edf6f3;
+  --text-2: #b8c9c4;
+  --text-3: #849891;
+  --border: #2a3a41;
+  --accent: #48d7c1;
+  --accent-strong: #2cb39f;
+  --accent-soft: #153630;
+  --amber: #e6b160;
+  --warn: #e6b160;
+  --danger: #ff8080;
+  --success: #65d58d;
+  --shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-colorscheme="dark"] body,
+:root[data-colorscheme="dark"] .app {
+  background: var(--surface);
+  color: var(--text-1);
+}
+
+/* 聊天区底纹 */
+:root[data-colorscheme="dark"] .chat-body {
+  background: radial-gradient(120% 85% at 50% 0%, #1a2128 0%, #161c22 55%, #13171b 100%);
+}
+:root[data-colorscheme="dark"] .bg-texture {
+  background-image: radial-gradient(rgba(47, 193, 173, 0.1) 1px, transparent 1px);
+  opacity: 0.4;
+}
+
+/* 面板 / 卡片 / 弹窗 */
+:root[data-colorscheme="dark"] .chat-header,
+:root[data-colorscheme="dark"] .composer,
+:root[data-colorscheme="dark"] .sidebar-footer,
+:root[data-colorscheme="dark"] .modal,
+:root[data-colorscheme="dark"] .modal-card,
+:root[data-colorscheme="dark"] .settings-section,
+:root[data-colorscheme="dark"] .settings-body,
+:root[data-colorscheme="dark"] .settings-content,
+:root[data-colorscheme="dark"] .member-list,
+:root[data-colorscheme="dark"] .security-status,
+:root[data-colorscheme="dark"] .security-state-line,
+:root[data-colorscheme="dark"] .toast,
+:root[data-colorscheme="dark"] .emoji-pop,
+:root[data-colorscheme="dark"] .menu,
+:root[data-colorscheme="dark"] .popup,
+:root[data-colorscheme="dark"] .info-table {
+  background: var(--surface-elevated);
+  color: var(--text-1);
+  border-color: var(--border);
+}
+:root[data-colorscheme="dark"] .chat-header {
+  background: linear-gradient(180deg, var(--surface-elevated), var(--surface-2));
+}
+:root[data-colorscheme="dark"] .composer {
+  background: linear-gradient(180deg, var(--surface-2), var(--surface-elevated));
+}
+:root[data-colorscheme="dark"] .composer textarea {
+  color: var(--text-1);
+}
+:root[data-colorscheme="dark"] .composer textarea::placeholder {
+  color: var(--text-3);
+}
+
+/* 气泡 / 文件卡 */
+:root[data-colorscheme="dark"] .bubble {
+  background: var(--surface-3);
+  border-color: var(--border);
+  color: var(--text-1);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+:root[data-colorscheme="dark"] .msg-row.out .bubble {
+  background: #3a2f1c;
+  border-color: #5a4a28;
+  color: #f0dfb8;
+}
+:root[data-colorscheme="dark"] .file-card,
+:root[data-colorscheme="dark"] .plainfile-card {
+  background: var(--surface-3);
+  border-color: var(--border);
+}
+:root[data-colorscheme="dark"] .msg-row.out .file-card {
+  background: #332a1a;
+  border-color: #5a4a28;
+}
+:root[data-colorscheme="dark"] .file-icon {
+  background: linear-gradient(145deg, #1c3a36, #15302c);
+  color: var(--accent);
+}
+
+/* 联系人 / 标签 / 悬停 */
+:root[data-colorscheme="dark"] .contact:hover,
+:root[data-colorscheme="dark"] .group-header:hover,
+:root[data-colorscheme="dark"] .member-item:hover,
+:root[data-colorscheme="dark"] .tab:hover,
+:root[data-colorscheme="dark"] .switch-row:hover,
+:root[data-colorscheme="dark"] .status-item:hover,
+:root[data-colorscheme="dark"] .emoji-pop button:hover {
+  background: #1f2a2a;
+  color: var(--text-1);
+}
+:root[data-colorscheme="dark"] .tab.active {
+  background: #3a2f1c;
+  color: var(--amber);
+}
+:root[data-colorscheme="dark"] .contact.selected {
+  background: linear-gradient(90deg, #3a2f1c 0%, #2e2616 100%);
+  color: #f0dfb8;
+  box-shadow: inset 3px 0 0 var(--amber);
+}
+:root[data-colorscheme="dark"] .contact.selected .contact-sub {
+  color: #c9a35f;
+}
+:root[data-colorscheme="dark"] .contact.selected .contact-badge {
+  background: var(--amber);
+  color: #1a1206;
+}
+
+/* 文字 */
+:root[data-colorscheme="dark"] .chat-title,
+:root[data-colorscheme="dark"] .chat-subtitle,
+:root[data-colorscheme="dark"] .empty-title,
+:root[data-colorscheme="dark"] .guide-title,
+:root[data-colorscheme="dark"] .msg-name,
+:root[data-colorscheme="dark"] .form-row label,
+:root[data-colorscheme="dark"] .settings-head h3 {
+  color: var(--text-1);
+}
+:root[data-colorscheme="dark"] .guide-item p,
+:root[data-colorscheme="dark"] .empty-guide-title,
+:root[data-colorscheme="dark"] .empty-version,
+:root[data-colorscheme="dark"] .settings-head p,
+:root[data-colorscheme="dark"] .msg-meta .sending {
+  color: var(--text-2);
+}
+
+/* 输入框 / 表单 */
+:root[data-colorscheme="dark"] input,
+:root[data-colorscheme="dark"] textarea,
+:root[data-colorscheme="dark"] select,
+:root[data-colorscheme="dark"] .form-row input,
+:root[data-colorscheme="dark"] .form-row select,
+:root[data-colorscheme="dark"] .search-box input {
+  background: var(--surface-2);
+  color: var(--text-1);
+  border-color: var(--border);
+}
+:root[data-colorscheme="dark"] input::placeholder,
+:root[data-colorscheme="dark"] textarea::placeholder {
+  color: var(--text-3);
+}
+
+/* 空状态说明卡 */
+:root[data-colorscheme="dark"] .guide-item {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(47, 193, 173, 0.18);
+}
+:root[data-colorscheme="dark"] .guide-item kbd,
+:root[data-colorscheme="dark"] .empty-tags span {
+  background: #3a2f1c;
+  color: var(--amber);
+  border-color: #5a4a28;
+}
+:root[data-colorscheme="dark"] .hint.warn {
+  background: #2e2616;
+  color: var(--amber);
+}
+
+/* 安全状态着色 */
+:root[data-colorscheme="dark"] .security-status.danger,
+:root[data-colorscheme="dark"] .security-state-line.danger {
+  background: #2a1a1a;
+  color: #ef9b9b;
+}
+:root[data-colorscheme="dark"] .security-status.tofu {
+  background: #1a2a26;
+}
+
+/* 群发明细 / 信息表 */
+:root[data-colorscheme="dark"] .delivery-summary {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+:root[data-colorscheme="dark"] .delivery-row {
+  border-bottom-color: var(--border);
+}
+:root[data-colorscheme="dark"] .delivery-name {
+  color: var(--text-1);
+}
+:root[data-colorscheme="dark"] .info-table th,
+:root[data-colorscheme="dark"] .info-table td {
+  border-color: var(--border);
+  color: var(--text-1);
+}
+:root[data-colorscheme="dark"] .info-table td.offline-cell {
+  color: var(--text-3);
+}
+
+/* 滚动条 */
+:root[data-colorscheme="dark"] ::-webkit-scrollbar-thumb {
+  background: #3a4440;
+}
+:root[data-colorscheme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: #4a554f;
+}
+
+/* ============================================================
+   B3：深色模式补全
+   之前遗留的浅色硬编码：聊天记录分页条、时间分隔、消息元信息、
+   文件名、输入区附件、弹窗表单与安全/大文件说明等。
+   ============================================================ */
+
+/* 聊天记录分页条 */
+:root[data-colorscheme="dark"] .message-pager-host {
+  background: var(--surface-2);
+  border-bottom-color: var(--border);
+}
+:root[data-colorscheme="dark"] .msg-pager {
+  color: var(--text-3);
+}
+:root[data-colorscheme="dark"] .msg-pager button {
+  background: var(--surface-elevated);
+  border-color: var(--border);
+  color: var(--accent);
+}
+:root[data-colorscheme="dark"] .msg-pager button:hover:not(:disabled) {
+  background: var(--surface-3);
+}
+:root[data-colorscheme="dark"] .msg-pager button:disabled {
+  color: var(--text-3);
+  border-color: var(--border);
+  opacity: 0.5;
+}
+
+/* 时间分隔 / 消息元信息 */
+:root[data-colorscheme="dark"] .time-divider {
+  color: var(--text-3);
+  background: rgba(255, 255, 255, 0.06);
+}
+:root[data-colorscheme="dark"] .msg-meta,
+:root[data-colorscheme="dark"] .empty-desc,
+:root[data-colorscheme="dark"] .about-app-sub,
+:root[data-colorscheme="dark"] .about-footer,
+:root[data-colorscheme="dark"] .settings-footer-left {
+  color: var(--text-3);
+}
+:root[data-colorscheme="dark"] .msg-name {
+  color: var(--text-2);
+}
+:root[data-colorscheme="dark"] .msg-meta .read {
+  color: var(--accent);
+}
+:root[data-colorscheme="dark"] .msg-meta .sending {
+  color: var(--text-2);
+}
+:root[data-colorscheme="dark"] .msg-meta.failed,
+:root[data-colorscheme="dark"] .msg-meta.failed .failed {
+  color: var(--danger);
+}
+:root[data-colorscheme="dark"] .msg-meta.rejected,
+:root[data-colorscheme="dark"] .msg-meta.rejected .rejected {
+  color: var(--warn);
+}
+:root[data-colorscheme="dark"] .msg-security.plain {
+  color: var(--text-3);
+}
+:root[data-colorscheme="dark"] .msg-security,
+:root[data-colorscheme="dark"] .msg-security.verified,
+:root[data-colorscheme="dark"] .msg-security.paired {
+  color: var(--accent);
+}
+:root[data-colorscheme="dark"] .copy-btn {
+  color: var(--text-3);
+}
+:root[data-colorscheme="dark"] .copy-btn:hover,
+:root[data-colorscheme="dark"] .copy-btn.copied {
+  background: rgba(47, 193, 173, 0.12);
+  color: var(--accent);
+}
+
+/* 文件卡：文件名/信息/进度在深色背景上恢复对比度 */
+:root[data-colorscheme="dark"] .file-name {
+  color: var(--text-1);
+}
+:root[data-colorscheme="dark"] .file-info {
+  color: var(--text-2);
+}
+:root[data-colorscheme="dark"] .progress {
+  background: rgba(255, 255, 255, 0.08);
+}
+:root[data-colorscheme="dark"] .msg-row.out .file-card .file-name {
+  color: #f0dfb8;
+}
+:root[data-colorscheme="dark"] .msg-row.out .file-card .file-info {
+  color: #c9a35f;
+}
+
+/* 输入区附件 / 勾选项 / 次级按钮 */
+:root[data-colorscheme="dark"] .staged-file {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text-1);
+}
+:root[data-colorscheme="dark"] .staged-file-icon {
+  color: var(--accent);
+}
+:root[data-colorscheme="dark"] .staged-file-size,
+:root[data-colorscheme="dark"] .staged-file-remove {
+  color: var(--text-3);
+}
+:root[data-colorscheme="dark"] .checkbox,
+:root[data-colorscheme="dark"] .checkbox.block {
+  color: var(--text-2);
+}
+:root[data-colorscheme="dark"] .btn-ghost {
+  background: var(--surface-3);
+  color: var(--text-1);
+}
+:root[data-colorscheme="dark"] .btn-ghost:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+:root[data-colorscheme="dark"] #securityIgnoreChange {
+  background: #2a1a1a;
+  color: #ef9b9b;
+}
+:root[data-colorscheme="dark"] #securityIgnoreChange:hover:not(:disabled) {
+  background: #342020;
+}
+
+/* 侧栏 / 通用悬停 */
+:root[data-colorscheme="dark"] .chat-pane {
+  background: var(--surface);
+}
+:root[data-colorscheme="dark"] .contact {
+  color: var(--text-1);
+}
+:root[data-colorscheme="dark"] .contact-sub,
+:root[data-colorscheme="dark"] .group-count {
+  color: var(--text-3);
+}
+:root[data-colorscheme="dark"] .group-header {
+  color: var(--text-2);
+}
+:root[data-colorscheme="dark"] .group-header .chevron {
+  color: var(--text-3);
+}
+:root[data-colorscheme="dark"] .tool-btn {
+  color: var(--text-2);
+}
+:root[data-colorscheme="dark"] .tool-btn:hover {
+  background: var(--surface-3);
+  color: var(--accent);
+}
+:root[data-colorscheme="dark"] .list-empty,
+:root[data-colorscheme="dark"] .list-empty svg {
+  color: var(--text-3);
+}
+:root[data-colorscheme="dark"] .profile-status:hover,
+:root[data-colorscheme="dark"] .profile-btn:hover {
+  background: var(--surface-3);
+}
+:root[data-colorscheme="dark"] .win-btn {
+  color: var(--text-2);
+}
+:root[data-colorscheme="dark"] .win-btn:hover {
+  background: var(--surface-3);
+  color: var(--text-1);
+}
+:root[data-colorscheme="dark"] .win-btn.win-close:hover {
+  background: #5a2323;
+}
+
+/* 弹窗表单 / 关于 / 成员列表 / 分页 */
+:root[data-colorscheme="dark"] .about-app-name,
+:root[data-colorscheme="dark"] .about-table td {
+  color: var(--text-1);
+}
+:root[data-colorscheme="dark"] .about-table th {
+  color: var(--text-2);
+}
+:root[data-colorscheme="dark"] .about-table th,
+:root[data-colorscheme="dark"] .about-table td {
+  border-bottom-color: var(--border);
+}
+:root[data-colorscheme="dark"] .about-table td a {
+  color: var(--accent);
+}
+:root[data-colorscheme="dark"] .form-row label,
+:root[data-colorscheme="dark"] .form-row .checkbox,
+:root[data-colorscheme="dark"] .hint {
+  color: var(--text-2);
+}
+:root[data-colorscheme="dark"] .form-row input[type="text"],
+:root[data-colorscheme="dark"] .form-row input[type="number"],
+:root[data-colorscheme="dark"] .form-row textarea {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text-1);
+}
+:root[data-colorscheme="dark"] .form-row input:focus,
+:root[data-colorscheme="dark"] .form-row textarea:focus {
+  background: var(--surface-3);
+  border-color: var(--accent);
+}
+:root[data-colorscheme="dark"] .modal-footer,
+:root[data-colorscheme="dark"] #settingsMask .modal-footer {
+  background: var(--surface-2);
+  border-top-color: var(--border);
+}
+:root[data-colorscheme="dark"] .settings-nav-item {
+  color: var(--text-2);
+}
+:root[data-colorscheme="dark"] .settings-nav-item:hover {
+  background: var(--surface-3);
+  color: var(--text-1);
+}
+:root[data-colorscheme="dark"] .settings-nav-item.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+:root[data-colorscheme="dark"] .switch-title {
+  color: var(--text-1);
+}
+:root[data-colorscheme="dark"] .switch-desc {
+  color: var(--text-3);
+}
+:root[data-colorscheme="dark"] .switch i {
+  background: #3a4440;
+}
+:root[data-colorscheme="dark"] .switch i::after {
+  background: #dbe5e1;
+}
+:root[data-colorscheme="dark"] .switch input:checked + i {
+  background: var(--accent);
+}
+:root[data-colorscheme="dark"] .status-menu {
+  background: var(--surface-elevated);
+  border-color: var(--border);
+}
+:root[data-colorscheme="dark"] .status-item {
+  color: var(--text-1);
+}
+:root[data-colorscheme="dark"] .member-name {
+  color: var(--text-1);
+}
+:root[data-colorscheme="dark"] .member-sub,
+:root[data-colorscheme="dark"] .member-empty {
+  color: var(--text-3);
+}
+:root[data-colorscheme="dark"] .drop-card {
+  background: var(--surface-elevated);
+  border-color: var(--border);
+  color: var(--text-1);
+}
+
+/* 安全状态 / 手动配对 / 大文件方式 */
+:root[data-colorscheme="dark"] .security-status {
+  background: var(--surface-3);
+  border-color: var(--border);
+  color: var(--text-2);
+}
+:root[data-colorscheme="dark"] .security-status.tofu,
+:root[data-colorscheme="dark"] .security-status.secure {
+  background: var(--accent-soft);
+  border-color: #2c5a52;
+  color: var(--accent);
+}
+:root[data-colorscheme="dark"] .security-status.verified,
+:root[data-colorscheme="dark"] .security-status.paired,
+:root[data-colorscheme="dark"] .security-state-line.verified,
+:root[data-colorscheme="dark"] .security-state-line.paired {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #06251f;
+}
+:root[data-colorscheme="dark"] .security-state-line {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+:root[data-colorscheme="dark"] .security-state-line.plain {
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+:root[data-colorscheme="dark"] .pair-block {
+  background: var(--surface-2);
+  border-color: #2c5a52;
+}
+:root[data-colorscheme="dark"] .pair-benefit {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+:root[data-colorscheme="dark"] .pair-benefit-title {
+  color: var(--text-1);
+}
+:root[data-colorscheme="dark"] .pair-benefit ul,
+:root[data-colorscheme="dark"] .pair-label {
+  color: var(--text-2);
+}
+:root[data-colorscheme="dark"] .pair-code {
+  color: var(--accent);
+}
+:root[data-colorscheme="dark"] .pair-tip {
+  color: var(--text-3);
+}
+:root[data-colorscheme="dark"] .plainfile-size {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+:root[data-colorscheme="dark"] .plainfile-option:hover {
+  background: var(--surface-3);
+  border-color: #2c5a52;
+}
+:root[data-colorscheme="dark"] .plainfile-option.primary {
+  background: linear-gradient(180deg, #1d2a28, #17211f);
+  border-color: #2c5a52;
+}
+:root[data-colorscheme="dark"] .plainfile-option.primary:hover {
+  border-color: var(--accent);
+}
+:root[data-colorscheme="dark"] .plainfile-badge {
+  background: #173226;
+  color: #6fcf97;
+}
+:root[data-colorscheme="dark"] .plainfile-badge.warn {
+  background: #2e2616;
+  color: var(--amber);
+}
+:root[data-colorscheme="dark"] .plainfile-note {
+  color: var(--text-3);
+}
+
+/* 群信息 / 群发明细 / 失败重试 */
+:root[data-colorscheme="dark"] .group-info-count,
+:root[data-colorscheme="dark"] .file-dead-hint {
+  color: var(--text-2);
+}
+:root[data-colorscheme="dark"] .info-table td.online-cell,
+:root[data-colorscheme="dark"] .delivery-st.ok {
+  color: var(--success);
+}
+:root[data-colorscheme="dark"] .delivery-st.blocked {
+  color: var(--warn);
+}
+:root[data-colorscheme="dark"] .delivery-st.failed {
+  color: var(--danger);
+}
+:root[data-colorscheme="dark"] .msg-retry {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text-2);
+}
+:root[data-colorscheme="dark"] .msg-retry:hover {
+  background: var(--surface-3);
+  color: var(--text-1);
+}
+:root[data-colorscheme="dark"] .guide-icon {
+  color: var(--accent);
+}
+:root[data-colorscheme="dark"] .mini-btn:hover {
+  background: rgba(47, 193, 173, 0.16);
+}
+:root[data-colorscheme="dark"] .contact-new {
+  background: #3a2f1c;
+  color: var(--amber);
+}
+:root[data-colorscheme="dark"] .form-row select:focus {
+  background: var(--surface-3);
+  border-color: var(--accent);
+}
+:root[data-colorscheme="dark"] .about-line {
+  border-top-color: var(--border);
+  color: var(--text-3);
+}
+
+
+
+/* ============================================================
+   B4：深色主题质感收口
+   B2/B3 中仍有少量旧版棕橙色和浅色硬编码。这里用统一 token 做最终覆盖：
+   中性背景保持层次，青玉色负责选中/发送/焦点，秋橙只负责警告。
+   ============================================================ */
+:root[data-colorscheme="dark"] .app {
+  background: var(--surface);
+  color: var(--text-1);
+}
+:root[data-colorscheme="dark"] .sidebar {
+  background: var(--surface-2);
+  border-right-color: var(--border);
+}
+:root[data-colorscheme="dark"] .profile {
+  background: linear-gradient(150deg, #0b292a 0%, #123d3a 55%, #19554c 100%);
+  border-bottom: 1px solid #2b5c55;
+}
+:root[data-colorscheme="dark"] .profile .profile-bg {
+  background: radial-gradient(
+      120% 90% at 85% 0%,
+      rgba(72, 215, 193, 0.22) 0%,
+      rgba(72, 215, 193, 0) 58%
+    ),
+    linear-gradient(115deg, transparent 55%, rgba(255, 255, 255, 0.035) 55%);
+}
+:root[data-colorscheme="dark"] .avatar {
+  background: linear-gradient(145deg, #32998c, #17564f);
+  border-color: rgba(220, 255, 249, 0.24);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+:root[data-colorscheme="dark"] .profile-status,
+:root[data-colorscheme="dark"] .profile-sub,
+:root[data-colorscheme="dark"] .profile-version {
+  color: rgba(235, 255, 250, 0.76);
+}
+:root[data-colorscheme="dark"] .profile-status:hover,
+:root[data-colorscheme="dark"] .profile-btn:hover {
+  background: rgba(72, 215, 193, 0.13) !important;
+  color: #fff;
+}
+:root[data-colorscheme="dark"] .search-box input {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: #2b3c43;
+  color: var(--text-1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+}
+:root[data-colorscheme="dark"] .search-box input::placeholder {
+  color: #829790;
+}
+:root[data-colorscheme="dark"] .search-box input:focus {
+  border-color: var(--accent);
+  background: var(--surface-3);
+  box-shadow: 0 0 0 3px rgba(72, 215, 193, 0.11);
+}
+:root[data-colorscheme="dark"] .search-icon,
+:root[data-colorscheme="dark"] .search-clear {
+  color: #849891;
+}
+:root[data-colorscheme="dark"] .sidebar-tabs {
+  border-bottom-color: var(--border);
+}
+:root[data-colorscheme="dark"] .tab {
+  color: var(--text-2);
+}
+:root[data-colorscheme="dark"] .tab:hover {
+  background: var(--surface-3);
+  color: var(--accent);
+}
+:root[data-colorscheme="dark"] .tab.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+:root[data-colorscheme="dark"] .icon-btn:hover,
+:root[data-colorscheme="dark"] .tool-btn:hover {
+  background: rgba(72, 215, 193, 0.1);
+  color: var(--accent);
+}
+:root[data-colorscheme="dark"] .contact:hover,
+:root[data-colorscheme="dark"] .group-header:hover,
+:root[data-colorscheme="dark"] .member-item:hover {
+  background: rgba(72, 215, 193, 0.075);
+  color: var(--text-1);
+}
+:root[data-colorscheme="dark"] .contact.selected {
+  background: linear-gradient(90deg, rgba(72, 215, 193, 0.2) 0%, rgba(72, 215, 193, 0.075) 100%);
+  color: var(--text-1);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+:root[data-colorscheme="dark"] .contact.selected .contact-sub {
+  color: #9fd8cf;
+}
+:root[data-colorscheme="dark"] .contact.selected .contact-badge {
+  background: var(--accent);
+  color: #06231e;
+}
+:root[data-colorscheme="dark"] .contact-avatar .presence {
+  border-color: var(--surface-2);
+}
+:root[data-colorscheme="dark"] .sidebar-footer {
+  background: linear-gradient(180deg, var(--surface-2), #10191d);
+  border-top-color: var(--border);
+}
+:root[data-colorscheme="dark"] .chat-pane {
+  background: var(--surface);
+}
+:root[data-colorscheme="dark"] .chat-header {
+  background: linear-gradient(180deg, var(--surface-elevated), var(--surface-2));
+  border-bottom-color: var(--border);
+}
+:root[data-colorscheme="dark"] .chat-body {
+  background: radial-gradient(120% 85% at 50% 0%, #18252b 0%, #121d22 55%, #0d1418 100%);
+}
+:root[data-colorscheme="dark"] .bg-texture {
+  background-image: radial-gradient(rgba(72, 215, 193, 0.11) 1px, transparent 1px);
+  opacity: 0.3;
+}
+:root[data-colorscheme="dark"] .bubble {
+  background: var(--surface-3);
+  border-color: #30434a;
+  color: var(--text-1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+}
+:root[data-colorscheme="dark"] .msg-row.out .bubble {
+  background: linear-gradient(145deg, #1b453f, #153832);
+  border-color: #2e645b;
+  color: #effbf7;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
+}
+:root[data-colorscheme="dark"] .msg-row.out .file-card {
+  background: linear-gradient(145deg, #173a35, #13312d);
+  border-color: #2b5e56;
+}
+:root[data-colorscheme="dark"] .msg-row.out .file-card .file-name {
+  color: #effbf7;
+}
+:root[data-colorscheme="dark"] .msg-row.out .file-card .file-info {
+  color: #a9d9d0;
+}
+:root[data-colorscheme="dark"] .file-icon {
+  background: linear-gradient(145deg, #1d4942, #173a35);
+  color: var(--accent);
+}
+:root[data-colorscheme="dark"] .file-card,
+:root[data-colorscheme="dark"] .plainfile-card {
+  border-color: var(--border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+:root[data-colorscheme="dark"] .file-plain-note {
+  color: #f0c579;
+  background: rgba(230, 177, 96, 0.1);
+  border-color: rgba(230, 177, 96, 0.26);
+}
+:root[data-colorscheme="dark"] .copy-btn:hover,
+:root[data-colorscheme="dark"] .copy-btn.copied {
+  background: rgba(72, 215, 193, 0.12);
+  color: var(--accent);
+}
+:root[data-colorscheme="dark"] .empty-tags span,
+:root[data-colorscheme="dark"] .guide-item kbd,
+:root[data-colorscheme="dark"] .contact-new {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: #2a5a52;
+}
+:root[data-colorscheme="dark"] .guide-item {
+  background: rgba(255, 255, 255, 0.035);
+  border-color: rgba(72, 215, 193, 0.14);
+}
+:root[data-colorscheme="dark"] .notice-bar {
+  background: rgba(47, 38, 19, 0.94);
+  border-color: #6a5228;
+  color: #f0c579;
+}
+:root[data-colorscheme="dark"] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+:root[data-colorscheme="dark"] ::-webkit-scrollbar-thumb {
+  background: #34464d;
+}
+:root[data-colorscheme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: #465c64;
+}
+
+/* 关于弹窗内的许可协议全文 */
+.about-license {
+  margin: 10px 0 4px;
+}
+.about-license-text {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  max-height: 220px;
+  overflow: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border, #e2ece7);
+  background: var(--surface-2, #f5f9f7);
+  color: var(--text-2, #566a64);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+}
